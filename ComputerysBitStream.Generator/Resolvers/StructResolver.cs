@@ -14,7 +14,7 @@ internal sealed class StructResolver {
     private readonly ImmutableDictionary<string, SettingsDefinition> _localSettingsByInterface;
     private readonly Dictionary<string, PrimitiveDefinition> _fixedPrimitivesByTargetType;
     private readonly Dictionary<string, PrimitiveDefinition> _variablePrimitivesByTargetType;
-    private readonly Dictionary<string, ResolvedStructDefinition?> _resolvedStructs = new();
+    private readonly Dictionary<string, ResolvedStructDefinition?> _resolvedStructs = new Dictionary<string, ResolvedStructDefinition?>();
     private readonly HashSet<string> _computingStructs = [];
 
     internal StructResolver(
@@ -81,14 +81,14 @@ internal sealed class StructResolver {
         PrimitiveSerializationMode mode = isVariableLength ? PrimitiveSerializationMode.VariableLength : PrimitiveSerializationMode.FixedSize;
         EquatableImmutableDictionary<BitStreamPrimitiveRole, PrimitiveMethodDefinition> methods = StructPrimitiveDefinitionFactory.CreateMethodDefinitions(alias, mode);
 
-        ResolvedStructDefinition resolved = new(
-            Source: structDefinition,
-            Mode: mode,
-            FixedSize: isVariableLength ? null : aggregateFixedSize,
-            Members: resolvedMembers.ToImmutable(),
-            PrimitiveExtensionClassFqn: extensionClassFqn,
-            Methods: methods,
-            RequiredUsings: requiredUsings.ToImmutableArray()
+        ResolvedStructDefinition resolved = new ResolvedStructDefinition(
+            structDefinition,
+            mode,
+            isVariableLength ? null : aggregateFixedSize,
+            resolvedMembers.ToImmutable(),
+            extensionClassFqn,
+            methods,
+            requiredUsings.ToImmutableArray()
         );
 
         _resolvedStructs[typeFqn] = resolved;
@@ -134,19 +134,19 @@ internal sealed class StructResolver {
             string readMethod = GetPrimitiveMethodName(quantizedPrimitive, BitStreamPrimitiveRole.Read);
             string extensionClass = QualifyPrimitiveExtension(quantizedPrimitive, generatedNamespace, requiredUsings);
             string readExpression = $"{extensionClass}.{readMethod}(ref context, {min}, {max}, {bitCount})";
-            MemberTryReadSpec tryRead = CreateMemberTryRead(string.Empty, string.Empty, bitCount, isVariableLength: false);
+            MemberTryReadSpec tryRead = CreateMemberTryRead(string.Empty, string.Empty, bitCount, false);
 
             resolvedMember = new ResolvedStructMember(
-                MemberName: member.MemberName,
-                TypeFullyQualifiedName: memberType,
-                TypeEmitName: member.TypeEmitFormat,
-                IsInitOnly: member.IsInitOnly,
-                Kind: ResolvedStructMemberKind.Quantized,
-                WriteCall: $"{extensionClass}.{writeMethod}(ref context, {memberAccess}, {min}, {max}, {bitCount})",
-                ReadExpression: readExpression,
-                TryRead: tryRead,
-                SizeExpression: bitCount.ToString(),
-                Quantized: quantized
+                member.MemberName,
+                memberType,
+                member.TypeEmitFormat,
+                member.IsInitOnly,
+                ResolvedStructMemberKind.Quantized,
+                $"{extensionClass}.{writeMethod}(ref context, {memberAccess}, {min}, {max}, {bitCount})",
+                readExpression,
+                tryRead,
+                bitCount.ToString(),
+                quantized
             );
             fixedBits = bitCount;
             return true;
@@ -175,18 +175,18 @@ internal sealed class StructResolver {
             );
 
             resolvedMember = new ResolvedStructMember(
-                MemberName: member.MemberName,
-                TypeFullyQualifiedName: memberType,
-                TypeEmitName: member.TypeEmitFormat,
-                IsInitOnly: member.IsInitOnly,
-                Kind: ResolvedStructMemberKind.NestedStruct,
-                WriteCall: $"{nestedExtensionClass}.{nestedWrite}(ref context, {memberAccess})",
-                ReadExpression: nestedReadExpression,
-                TryRead: tryRead,
-                SizeExpression: nestedIsVariableLength
+                member.MemberName,
+                memberType,
+                member.TypeEmitFormat,
+                member.IsInitOnly,
+                ResolvedStructMemberKind.NestedStruct,
+                $"{nestedExtensionClass}.{nestedWrite}(ref context, {memberAccess})",
+                nestedReadExpression,
+                tryRead,
+                nestedIsVariableLength
                     ? $"{nestedExtensionClass}.{nestedSize}({memberAccess})"
                     : (nested.FixedSize ?? 0).ToString(),
-                Quantized: null
+                null
             );
             isVariableLength = nestedIsVariableLength;
             fixedBits = isVariableLength ? 0 : (nested.FixedSize ?? 0);
@@ -213,18 +213,18 @@ internal sealed class StructResolver {
             );
 
             resolvedMember = new ResolvedStructMember(
-                MemberName: member.MemberName,
-                TypeFullyQualifiedName: memberType,
-                TypeEmitName: member.TypeEmitFormat,
-                IsInitOnly: member.IsInitOnly,
-                Kind: ResolvedStructMemberKind.ExternalStruct,
-                WriteCall: $"{externalExtensionClass}.{externalWrite}(ref context, {memberAccess})",
-                ReadExpression: externalReadExpression,
-                TryRead: tryRead,
-                SizeExpression: isVariableLengthExternal
+                member.MemberName,
+                memberType,
+                member.TypeEmitFormat,
+                member.IsInitOnly,
+                ResolvedStructMemberKind.ExternalStruct,
+                $"{externalExtensionClass}.{externalWrite}(ref context, {memberAccess})",
+                externalReadExpression,
+                tryRead,
+                isVariableLengthExternal
                     ? $"{externalExtensionClass}.{externalSize}({memberAccess})"
                     : externalStruct.Size.ToString(),
-                Quantized: null
+                null
             );
             isVariableLength = isVariableLengthExternal;
             fixedBits = isVariableLengthExternal ? 0 : externalStruct.Size;
@@ -281,12 +281,14 @@ internal sealed class StructResolver {
                             || Emitters.PrimitiveWrapperSourceEmitter.HasValidMethod(elementPrimitive, BitStreamPrimitiveRole.ReadSpan);
         PrimitiveDefinition? intHandler = ResolveCollectionLengthPrefixHandler(elementPrimitive);
         if (!hasWriteSpan || !hasArrayRead || intHandler is not PrimitiveDefinition prefixHandler) {
-            _reportDiagnostic(new DiagnosticValueType(
-                DiagnosticDescriptors.CollectionMissingLengthPrefixSupport,
-                member.Location,
-                member.MemberName,
-                elementPrimitive.Alias
-            ));
+            _reportDiagnostic(
+                new DiagnosticValueType(
+                    DiagnosticDescriptors.CollectionMissingLengthPrefixSupport,
+                    member.Location,
+                    member.MemberName,
+                    elementPrimitive.Alias
+                )
+            );
             return false;
         }
 
@@ -298,12 +300,14 @@ internal sealed class StructResolver {
         if (elementPrimitive.Mode == PrimitiveSerializationMode.VariableLength) {
             string sizeMethod = GetPrimitiveMethodName(elementPrimitive, BitStreamPrimitiveRole.Size);
             if (string.IsNullOrEmpty(sizeMethod)) {
-                _reportDiagnostic(new DiagnosticValueType(
-                    DiagnosticDescriptors.CollectionMissingSizeSupport,
-                    member.Location,
-                    member.MemberName,
-                    elementPrimitive.Alias
-                ));
+                _reportDiagnostic(
+                    new DiagnosticValueType(
+                        DiagnosticDescriptors.CollectionMissingSizeSupport,
+                        member.Location,
+                        member.MemberName,
+                        elementPrimitive.Alias
+                    )
+                );
                 return false;
             }
 
@@ -313,37 +317,20 @@ internal sealed class StructResolver {
             elementFixedSize = quantized.BitCount;
         }
 
-        ResolvedStructCollection resolvedCollection = new(
-            Source: collection,
-            ElementTypeEmitName: collection.ElementTypeEmitFormat,
-            ElementWriteContextClass: elementWriteClass,
-            ElementReadContextClass: elementReadClass,
-            ElementWriteWithMaxCountMethod: $"Write{elementPrimitive.Alias}sWithMaxCount",
-            ElementWriteWithoutLengthMethod: $"Write{elementPrimitive.Alias}sWithoutLength",
-            ElementTryReadMethod: $"TryRead{elementPrimitive.Alias}sWithMaxCount",
-            ElementTryReadWithCountMethod: $"TryRead{elementPrimitive.Alias}s",
-            ElementExtraArguments: extraArguments,
-            IntExtensionClass: intExtensionClass,
-            IntWriteMethod: GetPrimitiveMethodName(prefixHandler, BitStreamPrimitiveRole.Write),
-            IntTryReadMethod: GetPrimitiveMethodName(prefixHandler, BitStreamPrimitiveRole.TryRead),
-            IntSizeMethod: GetPrimitiveMethodName(prefixHandler, BitStreamPrimitiveRole.Size),
-            IntTargetTypeEmitName: prefixHandler.TargetTypeEmitName,
-            ElementSizeExpression: elementSizeExpression,
-            ElementFixedSize: elementFixedSize
-        );
+        ResolvedStructCollection resolvedCollection = new ResolvedStructCollection(collection, collection.ElementTypeEmitFormat, elementWriteClass, elementReadClass, $"Write{elementPrimitive.Alias}sWithMaxCount", $"Write{elementPrimitive.Alias}sWithoutLength", $"TryRead{elementPrimitive.Alias}sWithMaxCount", $"TryRead{elementPrimitive.Alias}s", extraArguments, intExtensionClass, GetPrimitiveMethodName(prefixHandler, BitStreamPrimitiveRole.Write), GetPrimitiveMethodName(prefixHandler, BitStreamPrimitiveRole.TryRead), GetPrimitiveMethodName(prefixHandler, BitStreamPrimitiveRole.Size), prefixHandler.TargetTypeEmitName, elementSizeExpression, elementFixedSize);
 
         resolvedMember = new ResolvedStructMember(
-            MemberName: member.MemberName,
-            TypeFullyQualifiedName: member.TypeFullyQualifiedFormat,
-            TypeEmitName: member.TypeEmitFormat,
-            IsInitOnly: member.IsInitOnly,
-            Kind: ResolvedStructMemberKind.Collection,
-            WriteCall: string.Empty,
-            ReadExpression: string.Empty,
-            TryRead: new MemberTryReadSpec(MemberTryReadKind.Collection, null, 0),
-            SizeExpression: string.Empty,
-            Quantized: member.Quantized,
-            Collection: resolvedCollection
+            member.MemberName,
+            member.TypeFullyQualifiedFormat,
+            member.TypeEmitFormat,
+            member.IsInitOnly,
+            ResolvedStructMemberKind.Collection,
+            string.Empty,
+            string.Empty,
+            new MemberTryReadSpec(MemberTryReadKind.Collection, null, 0),
+            string.Empty,
+            member.Quantized,
+            resolvedCollection
         );
         return true;
     }
@@ -388,19 +375,19 @@ internal sealed class StructResolver {
         if (effectiveSettings.ExternalStructs.TryGetValue(elementType, out ExternalStructDefinition externalStruct)) {
             PrimitiveSerializationMode mode = externalStruct.IsVariableLength ? PrimitiveSerializationMode.VariableLength : PrimitiveSerializationMode.FixedSize;
             primitive = new PrimitiveDefinition(
-                ExtensionClassFullyQualifiedName: GetStructPrimitiveExtensionClassFqn(externalStruct.Alias, externalStruct.ExtensionNamespace),
-                TargetTypeFullyQualifiedName: elementType,
-                TargetTypeNamespace: GeneratedSourceSyntax.GetNamespaceFromFullyQualifiedName(elementType),
-                TargetTypeEmitName: StructPrimitiveDefinitionFactory.GetEmitTypeName(elementType),
-                Alias: externalStruct.Alias,
-                Namespace: externalStruct.ExtensionNamespace,
-                Mode: mode,
-                FixedSize: externalStruct.IsVariableLength ? null : externalStruct.Size,
-                MinBits: null,
-                MaxBits: null,
-                Methods: StructPrimitiveDefinitionFactory.CreateMethodDefinitions(externalStruct.Alias, mode),
-                Settings: null,
-                Location: member.Location
+                GetStructPrimitiveExtensionClassFqn(externalStruct.Alias, externalStruct.ExtensionNamespace),
+                elementType,
+                GeneratedSourceSyntax.GetNamespaceFromFullyQualifiedName(elementType),
+                StructPrimitiveDefinitionFactory.GetEmitTypeName(elementType),
+                externalStruct.Alias,
+                externalStruct.ExtensionNamespace,
+                mode,
+                externalStruct.IsVariableLength ? null : externalStruct.Size,
+                null,
+                null,
+                StructPrimitiveDefinitionFactory.CreateMethodDefinitions(externalStruct.Alias, mode),
+                null,
+                member.Location
             );
             return true;
         }
@@ -453,16 +440,16 @@ internal sealed class StructResolver {
         );
 
         resolvedMember = new ResolvedStructMember(
-            MemberName: member.MemberName,
-            TypeFullyQualifiedName: member.TypeFullyQualifiedFormat,
-            TypeEmitName: member.TypeEmitFormat,
-            IsInitOnly: member.IsInitOnly,
-            Kind: ResolvedStructMemberKind.Primitive,
-            WriteCall: $"{extensionClass}.{writeMethod}(ref context, {memberAccess})",
-            ReadExpression: readExpression,
-            TryRead: tryRead,
-            SizeExpression: isVariableLength ? $"{extensionClass}.{sizeMethod}({memberAccess})" : (primitive.FixedSize ?? 0).ToString(),
-            Quantized: null
+            member.MemberName,
+            member.TypeFullyQualifiedFormat,
+            member.TypeEmitFormat,
+            member.IsInitOnly,
+            ResolvedStructMemberKind.Primitive,
+            $"{extensionClass}.{writeMethod}(ref context, {memberAccess})",
+            readExpression,
+            tryRead,
+            isVariableLength ? $"{extensionClass}.{sizeMethod}({memberAccess})" : (primitive.FixedSize ?? 0).ToString(),
+            null
         );
         return true;
     }
@@ -522,9 +509,9 @@ internal sealed class StructResolver {
     }
 
     private SettingsDefinition GetEffectiveSettings(SettingsReference? settingsReference) {
-        Dictionary<string, PrimitiveDefinition> primitives = new();
-        Dictionary<string, StructDefinition> structs = new();
-        Dictionary<string, ExternalStructDefinition> externalStructs = new();
+        Dictionary<string, PrimitiveDefinition> primitives = new Dictionary<string, PrimitiveDefinition>();
+        Dictionary<string, StructDefinition> structs = new Dictionary<string, StructDefinition>();
+        Dictionary<string, ExternalStructDefinition> externalStructs = new Dictionary<string, ExternalStructDefinition>();
 
         MergeSettings(_globalSettings, primitives, structs, externalStructs);
 
@@ -538,11 +525,11 @@ internal sealed class StructResolver {
         }
 
         return new SettingsDefinition(
-            InterfaceFullyQualifiedNames: [],
-            Primitives: primitives.ToImmutableDictionary(),
-            Structs: structs.ToImmutableDictionary(),
-            ExternalStructs: externalStructs.ToImmutableDictionary(),
-            Location: settingsReference?.Location
+            [],
+            primitives.ToImmutableDictionary(),
+            structs.ToImmutableDictionary(),
+            externalStructs.ToImmutableDictionary(),
+            settingsReference?.Location
         );
     }
 

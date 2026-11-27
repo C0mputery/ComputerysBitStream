@@ -15,7 +15,7 @@ internal readonly ref partial struct ExecutionContext {
         foreach (PrimitiveDefinition primitive in _primitivesArray) { usedAliases.Add(primitive.Alias); }
 
         SourceProductionContext context = _context;
-        StructResolver resolver = new(diagnostic => context.ReportDiagnostic(diagnostic.ToDiagnostic()), _globalSettings, _localSettingsByInterface, []);
+        StructResolver resolver = new StructResolver(diagnostic => context.ReportDiagnostic(diagnostic.ToDiagnostic()), _globalSettings, _localSettingsByInterface, []);
 
         ImmutableArray<PrimitiveDefinition>.Builder structPrimitives = ImmutableArray.CreateBuilder<PrimitiveDefinition>();
 

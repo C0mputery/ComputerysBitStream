@@ -6,18 +6,18 @@ namespace ComputerysBitStream.Tests.Structs;
 
 [BitStreamPrimitiveContext]
 public class VariableLengthStructPrimitiveTests : VariableLengthExtensionTestSuite<VariableLengthStruct> {
-    protected override VariableLengthStruct Value => new() { A = 42, B = true };
+    protected override VariableLengthStruct Value => new VariableLengthStruct { A = 42, B = true };
 
     protected override VariableLengthStruct[] Values => [
-        new() { A = 42, B = true },
-        new() { A = 0, B = false },
-        new() { A = -100000, B = true }
+        new VariableLengthStruct { A = 42, B = true },
+        new VariableLengthStruct { A = 0, B = false },
+        new VariableLengthStruct { A = -100000, B = true }
     ];
 
     protected override int GetSize(VariableLengthStruct value) =>
         VariableLengthStructStructPrimitiveExtensions.GetVariableLengthStructStructSize(value);
 
-    protected override SerializationOperations<VariableLengthStruct> Operations { get; } = new() {
+    protected override SerializationOperations<VariableLengthStruct> Operations { get; } = new SerializationOperations<VariableLengthStruct> {
         Write = (ref WriteContext context, VariableLengthStruct value) => context.WriteVariableLengthStruct(value),
         Peek = (ReadContext context) => context.PeekVariableLengthStruct(),
         Read = (ReadContext context) => context.ReadVariableLengthStruct(),
@@ -53,7 +53,7 @@ public class VariableLengthStructPrimitiveTests : VariableLengthExtensionTestSui
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out VariableLengthStruct[] values) => context.TryReadVariableLengthStructsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<VariableLengthStruct> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<VariableLengthStruct> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<VariableLengthStruct> {
         Write = (ref WriteContext context, VariableLengthStruct value) => context.WriteVariableLengthStructStructPrimitive(value),
         Peek = (ReadContext context) => context.PeekVariableLengthStructStructPrimitive(),
         Read = (ReadContext context) => context.ReadVariableLengthStructStructPrimitive(),

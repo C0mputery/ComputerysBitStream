@@ -9,7 +9,7 @@ public class ULongExtensionsTests : PrimitiveSerializationTestSuite<ulong> {
     protected override ulong Value => 42ul;
     protected override ulong[] Values => [42ul, 100ul, 42ul, 42ul, 100ul];
 
-    protected override SerializationOperations<ulong> Operations { get; } = new() {
+    protected override SerializationOperations<ulong> Operations { get; } = new SerializationOperations<ulong> {
         Write = (ref WriteContext context, ulong value) => context.WriteULong(value),
         Peek = (ReadContext context) => context.PeekULong(),
         Read = (ReadContext context) => context.ReadULong(),
@@ -45,7 +45,7 @@ public class ULongExtensionsTests : PrimitiveSerializationTestSuite<ulong> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out ulong[] values) => context.TryReadULongsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<ulong> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<ulong> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<ulong> {
         Write = (ref WriteContext context, ulong value) => context.WriteULongPrimitive(value),
         Peek = (ReadContext context) => context.PeekULongPrimitive(),
         Read = (ReadContext context) => context.ReadULongPrimitive(),

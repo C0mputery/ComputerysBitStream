@@ -24,9 +24,9 @@ internal static class StructCollector {
 
     public static IncrementalValuesProvider<Collected<StructDefinition>> GetStructData(IncrementalGeneratorInitializationContext context) {
         return context.SyntaxProvider.ForAttributeWithMetadataName(
-            fullyQualifiedMetadataName: BitStreamTypeNames.Struct,
-            predicate: (SyntaxNode node, CancellationToken _) => node is StructDeclarationSyntax || (node is RecordDeclarationSyntax record && record.IsKind(SyntaxKind.RecordStructDeclaration)),
-            transform: StructAttributeDataTransform
+            BitStreamTypeNames.Struct,
+            (SyntaxNode node, CancellationToken _) => node is StructDeclarationSyntax || (node is RecordDeclarationSyntax record && record.IsKind(SyntaxKind.RecordStructDeclaration)),
+            StructAttributeDataTransform
         );
     }
 
@@ -75,16 +75,16 @@ internal static class StructCollector {
         ImmutableArray<StructMemberDefinition> members = CollectMembers(structSymbol, excludedMembers, includedMembers, diagnostics);
         string fullyQualifiedName = structSymbol.GetFullyQualifiedName();
 
-        StructDefinition definition = new(
-            TypeFullyQualifiedName: fullyQualifiedName,
-            Alias: string.IsNullOrEmpty(alias) ? DisplayNameUtility.GetDisplayName(structSymbol) : alias,
-            Namespace: structSymbol.GetFullyQualifiedNamespace(),
-            Members: members,
-            IsProxyClass: false,
-            DeclarationTypeFullyQualifiedName: fullyQualifiedName,
-            DeclarationTypeEmitName: structSymbol.GetEmitTypeName(),
-            Settings: null,
-            Location: attributeLocation
+        StructDefinition definition = new StructDefinition(
+            fullyQualifiedName,
+            string.IsNullOrEmpty(alias) ? DisplayNameUtility.GetDisplayName(structSymbol) : alias,
+            structSymbol.GetFullyQualifiedNamespace(),
+            members,
+            false,
+            fullyQualifiedName,
+            structSymbol.GetEmitTypeName(),
+            null,
+            attributeLocation
         );
 
         return new Collected<StructDefinition>(definition, diagnostics.ToImmutable());
@@ -92,9 +92,9 @@ internal static class StructCollector {
 
     public static IncrementalValuesProvider<Collected<StructDefinition>> GetProxyStructData(IncrementalGeneratorInitializationContext context) {
         return context.SyntaxProvider.ForAttributeWithMetadataName(
-            fullyQualifiedMetadataName: BitStreamTypeNames.ProxyStruct,
-            predicate: (SyntaxNode node, CancellationToken _) => node is ClassDeclarationSyntax,
-            transform: ProxyStructAttributeDataTransform
+            BitStreamTypeNames.ProxyStruct,
+            (SyntaxNode node, CancellationToken _) => node is ClassDeclarationSyntax,
+            ProxyStructAttributeDataTransform
         );
     }
 
@@ -156,7 +156,7 @@ internal static class StructCollector {
         HashSet<string> proxyDefinedMembers = GetProxyDefinedMemberNames(proxyClassSymbol);
 
         foreach (ISymbol member in proxyClassSymbol.GetMembers()) {
-            CollectMemberInclusionAttributes(member, excludedMembers, includedMembers, diagnostics, reportInaccessibleInclude: false);
+            CollectMemberInclusionAttributes(member, excludedMembers, includedMembers, diagnostics, false);
         }
 
         foreach (ISymbol member in structSymbol.GetMembers()) {
@@ -178,7 +178,7 @@ internal static class StructCollector {
             diagnostics,
             structSymbol.GetFullyQualifiedName(),
             alias,
-            settings: null
+            null
         );
     }
 
@@ -199,16 +199,16 @@ internal static class StructCollector {
         Location? attributeLocation, ImmutableArray<StructMemberDefinition> members, ImmutableArray<DiagnosticValueType>.Builder diagnostics,
         string typeFullyQualifiedName = "", string alias = "", SettingsReference? settings = null
     ) {
-        StructDefinition definition = new(
-            TypeFullyQualifiedName: typeFullyQualifiedName,
-            Alias: alias,
-            Namespace: declaringNamespace,
-            Members: members,
-            IsProxyClass: true,
-            DeclarationTypeFullyQualifiedName: declarationTypeFullyQualifiedName,
-            DeclarationTypeEmitName: declarationTypeEmitName,
-            Settings: settings,
-            Location: attributeLocation
+        StructDefinition definition = new StructDefinition(
+            typeFullyQualifiedName,
+            alias,
+            declaringNamespace,
+            members,
+            true,
+            declarationTypeFullyQualifiedName,
+            declarationTypeEmitName,
+            settings,
+            attributeLocation
         );
         return new Collected<StructDefinition>(definition, diagnostics.ToImmutable());
     }
@@ -524,16 +524,16 @@ internal static class StructCollector {
         }
 
         return new StructMemberDefinition(
-            MemberName: memberName,
-            TypeFullyQualifiedFormat: memberType.GetFullyQualifiedName(),
-            TypeEmitFormat: memberType.GetEmitTypeName(),
-            IsProperty: isProperty,
-            IsInitOnly: isInitOnly,
-            SerializerExtensionClassFullyQualifiedName: serializerExtensionClass,
-            IsVariableLength: isVariableLength,
-            Quantized: quantized,
-            Collection: collection,
-            Location: memberSymbol.Locations.FirstOrDefault()
+            memberName,
+            memberType.GetFullyQualifiedName(),
+            memberType.GetEmitTypeName(),
+            isProperty,
+            isInitOnly,
+            serializerExtensionClass,
+            isVariableLength,
+            quantized,
+            collection,
+            memberSymbol.Locations.FirstOrDefault()
         );
     }
 
@@ -572,34 +572,40 @@ internal static class StructCollector {
         foreach (int rank in ranks) { expectedLimitCount += rank; }
 
         if (limits.Count != expectedLimitCount) {
-            diagnostics.Add(new DiagnosticValueType(
-                DiagnosticDescriptors.InvalidCollectionMaxEntries,
-                attribute.GetLocation(),
-                memberName,
-                expectedLimitCount,
-                limits.Count
-            ));
+            diagnostics.Add(
+                new DiagnosticValueType(
+                    DiagnosticDescriptors.InvalidCollectionMaxEntries,
+                    attribute.GetLocation(),
+                    memberName,
+                    expectedLimitCount,
+                    limits.Count
+                )
+            );
             return false;
         }
 
         long maximumElementCount = 1;
         foreach (int limit in limits) {
             if (limit < 0) {
-                diagnostics.Add(new DiagnosticValueType(
-                    DiagnosticDescriptors.CollectionMaxEntriesNegative,
-                    attribute.GetLocation(),
-                    memberName
-                ));
+                diagnostics.Add(
+                    new DiagnosticValueType(
+                        DiagnosticDescriptors.CollectionMaxEntriesNegative,
+                        attribute.GetLocation(),
+                        memberName
+                    )
+                );
                 return false;
             }
 
             if (limit != 0 && maximumElementCount > int.MaxValue / limit) {
-                diagnostics.Add(new DiagnosticValueType(
-                    DiagnosticDescriptors.CollectionMaxEntriesProductOverflow,
-                    attribute.GetLocation(),
-                    memberName,
-                    int.MaxValue
-                ));
+                diagnostics.Add(
+                    new DiagnosticValueType(
+                        DiagnosticDescriptors.CollectionMaxEntriesProductOverflow,
+                        attribute.GetLocation(),
+                        memberName,
+                        int.MaxValue
+                    )
+                );
                 return false;
             }
 
@@ -607,12 +613,12 @@ internal static class StructCollector {
         }
 
         collection = new StructCollectionDefinition(
-            ElementTypeFullyQualifiedFormat: elementType.GetFullyQualifiedName(),
-            ElementTypeEmitFormat: elementType.GetEmitTypeName(),
-            ArrayTypeFullyQualifiedFormats: arrayTypes.ToImmutable(),
-            ArrayTypeEmitFormats: arrayEmitTypes.ToImmutable(),
-            Ranks: ranks.ToImmutable(),
-            MaxEntries: limits.ToImmutable()
+            elementType.GetFullyQualifiedName(),
+            elementType.GetEmitTypeName(),
+            arrayTypes.ToImmutable(),
+            arrayEmitTypes.ToImmutable(),
+            ranks.ToImmutable(),
+            limits.ToImmutable()
         );
         return true;
     }

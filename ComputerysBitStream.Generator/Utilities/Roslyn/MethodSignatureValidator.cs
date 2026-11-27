@@ -7,7 +7,7 @@ internal readonly record struct SignatureValidation(bool IsValid, string? Expect
 internal readonly record struct MethodSignatureRule(ITypeSymbol ReturnType, ParameterSpec[] Parameters, string ExpectedSignature, bool RequiresRefExtension = true) {
     public SignatureValidation Validate(IMethodSymbol method) {
         if (RequiresRefExtension && !MethodSignatureUtility.IsRefExtensionMethod(method)) {
-            return new SignatureValidation(IsValid: false, ExpectedSignature: ExpectedSignature);
+            return new SignatureValidation(false, ExpectedSignature);
         }
 
         return new SignatureValidation(

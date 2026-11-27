@@ -7,29 +7,29 @@ namespace ComputerysBitStream.Tests.Structs;
 public class ArrayMemberStructTests {
     [Fact]
     public void OneDimensionalArray_RoundTrips() {
-        IntArrayMemberStruct expected = new() { Values = [1, 2, 3, 4] };
+        IntArrayMemberStruct expected = new IntArrayMemberStruct { Values = [1, 2, 3, 4] };
         ulong[] buffer = new ulong[64];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteIntArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadIntArrayMemberStruct(out IntArrayMemberStruct actual));
         Assert.Equal(expected.Values, actual.Values);
     }
 
     [Fact]
     public void RectangularArray_RoundTrips() {
-        RectangularArrayMemberStruct expected = new() {
+        RectangularArrayMemberStruct expected = new RectangularArrayMemberStruct {
             Values = new[,] {
                 { 1, 2, 3 },
                 { 4, 5, 6 }
             }
         };
         ulong[] buffer = new ulong[64];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteRectangularArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadRectangularArrayMemberStruct(out RectangularArrayMemberStruct actual));
         Assert.Equal(expected.Values.GetLength(0), actual.Values.GetLength(0));
         Assert.Equal(expected.Values.GetLength(1), actual.Values.GetLength(1));
@@ -38,7 +38,7 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void JaggedArray_RoundTripsNullChildrenAsEmpty() {
-        JaggedArrayMemberStruct expected = new() {
+        JaggedArrayMemberStruct expected = new JaggedArrayMemberStruct {
             Values = [
                 [1, 2],
                 null!,
@@ -46,10 +46,10 @@ public class ArrayMemberStructTests {
             ]
         };
         ulong[] buffer = new ulong[64];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteJaggedArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadJaggedArrayMemberStruct(out JaggedArrayMemberStruct actual));
         Assert.Equal([1, 2], actual.Values[0]);
         Assert.Empty(actual.Values[1]);
@@ -58,17 +58,17 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void MixedRectangularAndJaggedArray_RoundTrips() {
-        MixedArrayMemberStruct expected = new() {
+        MixedArrayMemberStruct expected = new MixedArrayMemberStruct {
             Values = [
                 new[,] { { 1, 2 } },
                 new[,] { { 3 }, { 4 } }
             ]
         };
         ulong[] buffer = new ulong[64];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteMixedArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadMixedArrayMemberStruct(out MixedArrayMemberStruct actual));
         Assert.Equal(expected.Values.Length, actual.Values.Length);
         Assert.Equal(expected.Values[0].Cast<int>(), actual.Values[0].Cast<int>());
@@ -77,7 +77,7 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void ThreeDimensionalRectangularArray_RoundTrips() {
-        ThreeDimensionalArrayMemberStruct expected = new() {
+        ThreeDimensionalArrayMemberStruct expected = new ThreeDimensionalArrayMemberStruct {
             Values = new[,,] {
                 {
                     { 1, 2 },
@@ -89,10 +89,10 @@ public class ArrayMemberStructTests {
             }
         };
         ulong[] buffer = new ulong[64];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteThreeDimensionalArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadThreeDimensionalArrayMemberStruct(out ThreeDimensionalArrayMemberStruct actual));
         Assert.Equal(expected.Values.GetLength(0), actual.Values.GetLength(0));
         Assert.Equal(expected.Values.GetLength(1), actual.Values.GetLength(1));
@@ -102,7 +102,7 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void DeepJaggedArray_RoundTripsNullChildrenAsEmpty() {
-        DeepJaggedArrayMemberStruct expected = new() {
+        DeepJaggedArrayMemberStruct expected = new DeepJaggedArrayMemberStruct {
             Values = [
                 [
                     [1, 2],
@@ -115,10 +115,10 @@ public class ArrayMemberStructTests {
             ]
         };
         ulong[] buffer = new ulong[64];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteDeepJaggedArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadDeepJaggedArrayMemberStruct(out DeepJaggedArrayMemberStruct actual));
         Assert.Equal(3, actual.Values.Length);
         Assert.Equal([1, 2], actual.Values[0][0]);
@@ -129,26 +129,26 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void NullRootArray_RoundTripsAsEmpty() {
-        IntArrayMemberStruct expected = new() { Values = null! };
+        IntArrayMemberStruct expected = new IntArrayMemberStruct { Values = null! };
         ulong[] buffer = new ulong[16];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteIntArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadIntArrayMemberStruct(out IntArrayMemberStruct actual));
         Assert.Empty(actual.Values);
     }
 
     [Fact]
     public void VariableLengthAndQuantizedLeaves_RoundTrip() {
-        StringArrayMemberStruct strings = new() { Values = ["alpha", "", "omega"] };
-        QuantizedArrayMemberStruct quantized = new() { Values = [0f, 50f, 100f] };
+        StringArrayMemberStruct strings = new StringArrayMemberStruct { Values = ["alpha", "", "omega"] };
+        QuantizedArrayMemberStruct quantized = new QuantizedArrayMemberStruct { Values = [0f, 50f, 100f] };
         ulong[] buffer = new ulong[128];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteStringArrayMemberStruct(strings);
         write.WriteQuantizedArrayMemberStruct(quantized);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadStringArrayMemberStruct(out StringArrayMemberStruct actualStrings));
         Assert.True(read.TryReadQuantizedArrayMemberStruct(out QuantizedArrayMemberStruct actualQuantized));
         Assert.Equal(strings.Values, actualStrings.Values);
@@ -160,21 +160,21 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void NestedAndExternalStructLeaves_RoundTrip() {
-        NestedArrayMemberStruct nested = new() {
+        NestedArrayMemberStruct nested = new NestedArrayMemberStruct {
             Values = [new NestedStruct { Value = 11 }, new NestedStruct { Value = 22 }]
         };
-        ExternalArrayMemberStruct external = new() {
+        ExternalArrayMemberStruct external = new ExternalArrayMemberStruct {
             Values = [
                 new ExternalPlainStruct { X = 1, Y = 2f },
                 new ExternalPlainStruct { X = 3, Y = 4f }
             ]
         };
         ulong[] buffer = new ulong[128];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteNestedArrayMemberStruct(nested);
         write.WriteExternalArrayMemberStruct(external);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadNestedArrayMemberStruct(out NestedArrayMemberStruct actualNested));
         Assert.True(read.TryReadExternalArrayMemberStruct(out ExternalArrayMemberStruct actualExternal));
         Assert.Equal(nested.Values.Select(static value => value.Value), actualNested.Values.Select(static value => value.Value));
@@ -184,28 +184,29 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void NestedStructRectangularArray_RoundTrips() {
-        NestedRectangularArrayMemberStruct expected = new() {
+        NestedRectangularArrayMemberStruct expected = new NestedRectangularArrayMemberStruct {
             Values = new[,] {
                 { new NestedStruct { Value = 11 }, new NestedStruct { Value = 22 } },
                 { new NestedStruct { Value = 33 }, new NestedStruct { Value = 44 } }
             }
         };
         ulong[] buffer = new ulong[64];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteNestedRectangularArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadNestedRectangularArrayMemberStruct(out NestedRectangularArrayMemberStruct actual));
         Assert.Equal(expected.Values.GetLength(0), actual.Values.GetLength(0));
         Assert.Equal(expected.Values.GetLength(1), actual.Values.GetLength(1));
         Assert.Equal(
             expected.Values.Cast<NestedStruct>().Select(static value => value.Value),
-            actual.Values.Cast<NestedStruct>().Select(static value => value.Value));
+            actual.Values.Cast<NestedStruct>().Select(static value => value.Value)
+        );
     }
 
     [Fact]
     public void NestedStructJaggedArray_RoundTripsNullChildrenAsEmpty() {
-        NestedJaggedArrayMemberStruct expected = new() {
+        NestedJaggedArrayMemberStruct expected = new NestedJaggedArrayMemberStruct {
             Values = [
                 [new NestedStruct { Value = 1 }, new NestedStruct { Value = 2 }],
                 null!,
@@ -213,10 +214,10 @@ public class ArrayMemberStructTests {
             ]
         };
         ulong[] buffer = new ulong[64];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteNestedJaggedArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadNestedJaggedArrayMemberStruct(out NestedJaggedArrayMemberStruct actual));
         Assert.Equal([1, 2], actual.Values[0].Select(static value => value.Value));
         Assert.Empty(actual.Values[1]);
@@ -225,7 +226,7 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void NestedStructMixedArray_RoundTrips() {
-        NestedMixedArrayMemberStruct expected = new() {
+        NestedMixedArrayMemberStruct expected = new NestedMixedArrayMemberStruct {
             Values = [
                 new[,] {
                     { new NestedStruct { Value = 1 }, new NestedStruct { Value = 2 } }
@@ -237,23 +238,25 @@ public class ArrayMemberStructTests {
             ]
         };
         ulong[] buffer = new ulong[64];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteNestedMixedArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadNestedMixedArrayMemberStruct(out NestedMixedArrayMemberStruct actual));
         Assert.Equal(expected.Values.Length, actual.Values.Length);
         Assert.Equal(
             expected.Values[0].Cast<NestedStruct>().Select(static value => value.Value),
-            actual.Values[0].Cast<NestedStruct>().Select(static value => value.Value));
+            actual.Values[0].Cast<NestedStruct>().Select(static value => value.Value)
+        );
         Assert.Equal(
             expected.Values[1].Cast<NestedStruct>().Select(static value => value.Value),
-            actual.Values[1].Cast<NestedStruct>().Select(static value => value.Value));
+            actual.Values[1].Cast<NestedStruct>().Select(static value => value.Value)
+        );
     }
 
     [Fact]
     public void NestedStructThreeDimensionalArray_RoundTrips() {
-        NestedThreeDimensionalArrayMemberStruct expected = new() {
+        NestedThreeDimensionalArrayMemberStruct expected = new NestedThreeDimensionalArrayMemberStruct {
             Values = new[,,] {
                 {
                     { new NestedStruct { Value = 1 }, new NestedStruct { Value = 2 } },
@@ -265,29 +268,30 @@ public class ArrayMemberStructTests {
             }
         };
         ulong[] buffer = new ulong[128];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteNestedThreeDimensionalArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadNestedThreeDimensionalArrayMemberStruct(out NestedThreeDimensionalArrayMemberStruct actual));
         Assert.Equal(expected.Values.GetLength(0), actual.Values.GetLength(0));
         Assert.Equal(expected.Values.GetLength(1), actual.Values.GetLength(1));
         Assert.Equal(expected.Values.GetLength(2), actual.Values.GetLength(2));
         Assert.Equal(
             expected.Values.Cast<NestedStruct>().Select(static value => value.Value),
-            actual.Values.Cast<NestedStruct>().Select(static value => value.Value));
+            actual.Values.Cast<NestedStruct>().Select(static value => value.Value)
+        );
     }
 
     [Fact]
     public void CrossNamespaceStructLeaves_RoundTrip() {
-        CrossNamespaceArrayMemberStruct expected = new() {
+        CrossNamespaceArrayMemberStruct expected = new CrossNamespaceArrayMemberStruct {
             Values = [new CrossNamespaceArrayElement { Value = 42 }]
         };
         ulong[] buffer = new ulong[16];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteCrossNamespaceArrayMemberStruct(expected);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.True(read.TryReadCrossNamespaceArrayMemberStruct(out CrossNamespaceArrayMemberStruct actual));
         Assert.Equal(expected.Values.Select(static value => value.Value), actual.Values.Select(static value => value.Value));
     }
@@ -295,9 +299,9 @@ public class ArrayMemberStructTests {
     [Fact]
     public void TryRead_RejectsLengthAboveMaxWithoutAdvancing() {
         ulong[] buffer = new ulong[16];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteVariableLengthUInt(17);
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         long originalPosition = read.Position;
 
         Assert.False(read.TryReadIntArrayMemberStruct(out _));
@@ -307,10 +311,10 @@ public class ArrayMemberStructTests {
     [Fact]
     public void TryRead_RejectsNestedLengthAboveMaxWithoutAdvancing() {
         ulong[] buffer = new ulong[16];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteVariableLengthUInt(1);
         write.WriteVariableLengthUInt(9);
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         long originalPosition = read.Position;
 
         Assert.False(read.TryReadJaggedArrayMemberStruct(out _));
@@ -320,11 +324,11 @@ public class ArrayMemberStructTests {
     [Fact]
     public void TryRead_RejectsRectangularPayloadCountMismatchWithoutAdvancing() {
         ulong[] buffer = new ulong[32];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteVariableLengthUInt(2);
         write.WriteVariableLengthUInt(2);
         write.WriteIntsWithoutLength([1, 2, 3]);
-        ReadContext read = new(buffer, 0, write.Position);
+        ReadContext read = new ReadContext(buffer, 0, write.Position);
         long originalPosition = read.Position;
 
         Assert.False(read.TryReadRectangularArrayMemberStruct(out _));
@@ -334,10 +338,10 @@ public class ArrayMemberStructTests {
     [Fact]
     public void TryRead_TruncatedElementPayloadDoesNotAdvance() {
         ulong[] buffer = new ulong[2];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteVariableLengthUInt(2);
         write.WriteInt(123);
-        ReadContext read = new(buffer, 0, 64);
+        ReadContext read = new ReadContext(buffer, 0, 64);
         long originalPosition = read.Position;
 
         Assert.False(read.TryReadIntArrayMemberStruct(out _));
@@ -346,9 +350,9 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void Write_RejectsLengthAboveMaxWithoutAdvancing() {
-        IntArrayMemberStruct value = new() { Values = new int[17] };
+        IntArrayMemberStruct value = new IntArrayMemberStruct { Values = new int[17] };
         ulong[] buffer = new ulong[32];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         long originalPosition = write.Position;
 
         ArgumentException? exception = null;
@@ -364,9 +368,9 @@ public class ArrayMemberStructTests {
 
     [Fact]
     public void Write_RejectsNestedLengthAboveMaxWithoutAdvancing() {
-        JaggedArrayMemberStruct value = new() { Values = [new int[9]] };
+        JaggedArrayMemberStruct value = new JaggedArrayMemberStruct { Values = [new int[9]] };
         ulong[] buffer = new ulong[32];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         long originalPosition = write.Position;
 
         ArgumentException? exception = null;
@@ -383,9 +387,9 @@ public class ArrayMemberStructTests {
     [Fact]
     public void Write_RejectsNonZeroLowerBounds() {
         int[,] values = (int[,])Array.CreateInstance(typeof(int), [2, 2], [1, 1]);
-        RectangularArrayMemberStruct value = new() { Values = values };
+        RectangularArrayMemberStruct value = new RectangularArrayMemberStruct { Values = values };
         ulong[] buffer = new ulong[32];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
 
         ArgumentException? exception = null;
         try {

@@ -6,7 +6,7 @@ namespace ComputerysBitStream.Generator.Emitters;
 
 internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
     internal static string EmitSource(in PrimitiveDefinition definition, PrimitiveDefinition? intHandler) {
-        PrimitiveWrapperSourceEmitter emitter = new(definition, intHandler);
+        PrimitiveWrapperSourceEmitter emitter = new PrimitiveWrapperSourceEmitter(definition, intHandler);
         return emitter.EmitSourceCore();
     }
 

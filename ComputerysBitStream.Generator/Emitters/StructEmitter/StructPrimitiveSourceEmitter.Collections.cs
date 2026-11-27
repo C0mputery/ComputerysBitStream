@@ -14,7 +14,7 @@ internal readonly ref partial struct StructPrimitiveSourceEmitter {
             methods.Add(EmitCollectionLengthReader(memberIndex, collection));
             ImmutableArray<int> ranks = collection.Source.Ranks;
             for (int level = 0; level < ranks.Length; level++) {
-                CollectionLevelContext context = new(memberIndex, level, collection);
+                CollectionLevelContext context = new CollectionLevelContext(memberIndex, level, collection);
                 methods.Add(EmitCollectionValidator(context));
                 methods.Add(EmitCollectionWriter(context));
                 methods.Add(EmitCollectionReader(context));

@@ -5,12 +5,12 @@ namespace ComputerysBitStream.Tests.Structs;
 
 public class QuantizedStructTests {
     private const int Precision = 0;
-    private static readonly QuantizedStruct Value = new() { Value = 50f };
+    private static readonly QuantizedStruct Value = new QuantizedStruct { Value = 50f };
 
     private static readonly QuantizedStruct[] Values = [
-        new() { Value = 0f },
-        new() { Value = 50f },
-        new() { Value = 100f }
+        new QuantizedStruct { Value = 0f },
+        new QuantizedStruct { Value = 50f },
+        new QuantizedStruct { Value = 100f }
     ];
 
     private static void Write(ref WriteContext context, QuantizedStruct value) => context.WriteQuantizedStruct(value);
@@ -69,10 +69,10 @@ public class QuantizedStructTests {
     [ClassData(typeof(ZeroBitOffsetRange))]
     public void TryReadSingle_ShouldReturnIdenticalValue(int initialOffset) {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer, initialOffset);
+        WriteContext writeContext = new WriteContext(buffer, initialOffset);
         Write(ref writeContext, Value);
 
-        ReadContext readContext = new(buffer, initialOffset);
+        ReadContext readContext = new ReadContext(buffer, initialOffset);
         Assert.True(readContext.TryPeekQuantizedStruct(out QuantizedStruct peeked));
         AssertEqual(Value, peeked);
 

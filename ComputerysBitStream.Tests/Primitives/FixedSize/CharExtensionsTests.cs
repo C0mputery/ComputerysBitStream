@@ -9,7 +9,7 @@ public class CharExtensionsTests : PrimitiveSerializationTestSuite<char> {
     protected override char Value => 'a';
     protected override char[] Values => ['a', 'b', 'a', 'a', 'b'];
 
-    protected override SerializationOperations<char> Operations { get; } = new() {
+    protected override SerializationOperations<char> Operations { get; } = new SerializationOperations<char> {
         Write = (ref WriteContext context, char value) => context.WriteChar(value),
         Peek = (ReadContext context) => context.PeekChar(),
         Read = (ReadContext context) => context.ReadChar(),
@@ -45,7 +45,7 @@ public class CharExtensionsTests : PrimitiveSerializationTestSuite<char> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out char[] values) => context.TryReadCharsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<char> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<char> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<char> {
         Write = (ref WriteContext context, char value) => context.WriteCharPrimitive(value),
         Peek = (ReadContext context) => context.PeekCharPrimitive(),
         Read = (ReadContext context) => context.ReadCharPrimitive(),

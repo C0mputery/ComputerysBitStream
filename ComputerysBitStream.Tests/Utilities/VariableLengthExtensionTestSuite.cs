@@ -6,7 +6,7 @@ public abstract class VariableLengthExtensionTestSuite<T> : PrimitiveSerializati
     [Fact]
     public void Size_ShouldMatchActualBitsWritten() {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext context = new(buffer);
+        WriteContext context = new WriteContext(buffer);
         Operations.Write(ref context, Value);
         Assert.Equal(GetSize(Value), context.Position);
     }

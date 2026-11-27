@@ -4,7 +4,10 @@ using ComputerysBitStream.Attributes;
 using ComputerysBitStream.Helpers;
 
 namespace ComputerysBitStream.Primitives.VariableLength {
-    /// <summary>Built-in reference implementation of <see cref="BitStreamPrimitiveAttribute"/>. See <see cref="BitStreamPrimitiveAuthorDocumentation"/>.</summary>
+    /// <summary>
+    /// Built-in reference implementation of <see cref="BitStreamPrimitiveAttribute"/>. See
+    /// <see cref="BitStreamPrimitiveAuthorDocumentation"/>.
+    /// </summary>
     [BitStreamPrimitive(typeof(byte), "VariableLengthByte", PrimitiveSerializationMode.VariableLength)]
     public static class PrimitiveVariableLengthByteExtensions {
         /// <inheritdoc cref="BitStreamPrimitiveAuthorDocumentation.PrimitiveContextUsage"/>

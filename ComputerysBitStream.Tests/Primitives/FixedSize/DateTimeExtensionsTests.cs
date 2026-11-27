@@ -6,17 +6,17 @@ namespace ComputerysBitStream.Tests.Primitives.FixedSize;
 
 [BitStreamPrimitiveContext]
 public class DateTimeExtensionsTests : PrimitiveSerializationTestSuite<DateTime> {
-    protected override DateTime Value => new(2024, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+    protected override DateTime Value => new DateTime(2024, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
     protected override DateTime[] Values => [
-        new(2024, 1, 1, 12, 0, 0, DateTimeKind.Utc),
-        new(1970, 1, 1, 0, 0, 0, DateTimeKind.Unspecified),
-        new(2024, 6, 15, 23, 59, 59, DateTimeKind.Local),
-        new(9999, 12, 31, 23, 59, 59, DateTimeKind.Utc),
-        new(1, 1, 1, 0, 0, 0, DateTimeKind.Unspecified)
+        new DateTime(2024, 1, 1, 12, 0, 0, DateTimeKind.Utc),
+        new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Unspecified),
+        new DateTime(2024, 6, 15, 23, 59, 59, DateTimeKind.Local),
+        new DateTime(9999, 12, 31, 23, 59, 59, DateTimeKind.Utc),
+        new DateTime(1, 1, 1, 0, 0, 0, DateTimeKind.Unspecified)
     ];
 
-    protected override SerializationOperations<DateTime> Operations { get; } = new() {
+    protected override SerializationOperations<DateTime> Operations { get; } = new SerializationOperations<DateTime> {
         Write = (ref WriteContext context, DateTime value) => context.WriteDateTime(value),
         Peek = (ReadContext context) => context.PeekDateTime(),
         Read = (ReadContext context) => context.ReadDateTime(),
@@ -52,7 +52,7 @@ public class DateTimeExtensionsTests : PrimitiveSerializationTestSuite<DateTime>
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out DateTime[] values) => context.TryReadDateTimesWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<DateTime> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<DateTime> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<DateTime> {
         Write = (ref WriteContext context, DateTime value) => context.WriteDateTimePrimitive(value),
         Peek = (ReadContext context) => context.PeekDateTimePrimitive(),
         Read = (ReadContext context) => context.ReadDateTimePrimitive(),

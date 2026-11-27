@@ -21,6 +21,6 @@ internal readonly struct EquatableImmutableDictionary<TKey, TValue>(ImmutableDic
     public override int GetHashCode() { return _dictionary.GetHashCode(); }
     public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator() => _dictionary.GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-    public static implicit operator EquatableImmutableDictionary<TKey, TValue>(ImmutableDictionary<TKey, TValue> dictionary) => new(dictionary);
+    public static implicit operator EquatableImmutableDictionary<TKey, TValue>(ImmutableDictionary<TKey, TValue> dictionary) => new EquatableImmutableDictionary<TKey, TValue>(dictionary);
     public static implicit operator ImmutableDictionary<TKey, TValue>(EquatableImmutableDictionary<TKey, TValue> dictionary) => dictionary._dictionary;
 }

@@ -26,7 +26,7 @@ internal readonly ref partial struct StructPrimitiveSourceEmitter {
     }
 
     private string EmitPeek() {
-        string body = IsFixedSize ? BuildFixedPeekBody() : BuildVariablePositionScopedBody(restorePosition: true);
+        string body = IsFixedSize ? BuildFixedPeekBody() : BuildVariablePositionScopedBody(true);
 
         return $$"""
                  [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -37,7 +37,7 @@ internal readonly ref partial struct StructPrimitiveSourceEmitter {
     }
 
     private string EmitRead() {
-        string body = IsFixedSize ? BuildFixedReadBody() : BuildVariablePositionScopedBody(restorePosition: false);
+        string body = IsFixedSize ? BuildFixedReadBody() : BuildVariablePositionScopedBody(false);
 
         return $$"""
                  [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -105,7 +105,7 @@ internal readonly ref partial struct StructPrimitiveSourceEmitter {
                  {{GeneratedSourceSyntax.EmitThrowInsufficientReadSpace(_alias, FixedSize.ToString())}}
                  long originalPosition = context.Position;
                  {{_targetType}} result = new {{_targetType}} {
-                 {{BuildObjectInitializer(useTempVariables: false)}}
+                 {{BuildObjectInitializer(false)}}
                  };
                  context.Position = originalPosition;
                  return result;
@@ -116,7 +116,7 @@ internal readonly ref partial struct StructPrimitiveSourceEmitter {
         return $$"""
                  {{GeneratedSourceSyntax.EmitThrowInsufficientReadSpace(_alias, FixedSize.ToString())}}
                  return new {{_targetType}} {
-                 {{BuildObjectInitializer(useTempVariables: false)}}
+                 {{BuildObjectInitializer(false)}}
                  };
                  """;
     }
@@ -124,7 +124,7 @@ internal readonly ref partial struct StructPrimitiveSourceEmitter {
     private string BuildVariablePositionScopedBody(bool restorePosition) {
         string failureStatement = GeneratedSourceSyntax.EmitThrowReadFailed(_alias);
         string tryReads = string.Join("\n", BuildMemberTryReadLines(failureStatement));
-        string construct = BuildObjectInitializer(useTempVariables: true);
+        string construct = BuildObjectInitializer(true);
 
         if (restorePosition) {
             return $$"""

@@ -9,7 +9,7 @@ public class ShortExtensionsTests : PrimitiveSerializationTestSuite<short> {
     protected override short Value => 42;
     protected override short[] Values => [42, -42, 42, 42, -42];
 
-    protected override SerializationOperations<short> Operations { get; } = new() {
+    protected override SerializationOperations<short> Operations { get; } = new SerializationOperations<short> {
         Write = (ref WriteContext context, short value) => context.WriteShort(value),
         Peek = (ReadContext context) => context.PeekShort(),
         Read = (ReadContext context) => context.ReadShort(),
@@ -45,7 +45,7 @@ public class ShortExtensionsTests : PrimitiveSerializationTestSuite<short> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out short[] values) => context.TryReadShortsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<short> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<short> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<short> {
         Write = (ref WriteContext context, short value) => context.WriteShortPrimitive(value),
         Peek = (ReadContext context) => context.PeekShortPrimitive(),
         Read = (ReadContext context) => context.ReadShortPrimitive(),

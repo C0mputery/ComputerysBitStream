@@ -13,9 +13,9 @@ namespace ComputerysBitStream.Generator.Collectors;
 internal static class PrimitiveCollector {
     public static IncrementalValuesProvider<Collected<PrimitiveDefinition>> GetPrimitiveData(IncrementalGeneratorInitializationContext context) {
         return context.SyntaxProvider.ForAttributeWithMetadataName(
-            fullyQualifiedMetadataName: BitStreamTypeNames.Primitive,
-            predicate: (SyntaxNode node, CancellationToken _) => node is ClassDeclarationSyntax,
-            transform: PrimitiveAttributeDataTransform
+            BitStreamTypeNames.Primitive,
+            (SyntaxNode node, CancellationToken _) => node is ClassDeclarationSyntax,
+            PrimitiveAttributeDataTransform
         );
     }
 
@@ -130,20 +130,20 @@ internal static class PrimitiveCollector {
             }
         }
 
-        PrimitiveDefinition definition = new(
-            ExtensionClassFullyQualifiedName: targetTypeSymbol.GetFullyQualifiedName(),
-            TargetTypeFullyQualifiedName: targetType.GetFullyQualifiedName(),
-            TargetTypeNamespace: targetType.GetFullyQualifiedNamespace(),
-            TargetTypeEmitName: targetType.GetEmitTypeName(),
-            Alias: alias,
-            Namespace: targetTypeSymbol.GetFullyQualifiedNamespace(),
-            Mode: mode,
-            FixedSize: fixedSize,
-            MinBits: minBits,
-            MaxBits: maxBits,
-            Methods: methodsByRole.ToImmutableDictionary(),
-            Settings: null,
-            Location: attributeLocation
+        PrimitiveDefinition definition = new PrimitiveDefinition(
+            targetTypeSymbol.GetFullyQualifiedName(),
+            targetType.GetFullyQualifiedName(),
+            targetType.GetFullyQualifiedNamespace(),
+            targetType.GetEmitTypeName(),
+            alias,
+            targetTypeSymbol.GetFullyQualifiedNamespace(),
+            mode,
+            fixedSize,
+            minBits,
+            maxBits,
+            methodsByRole.ToImmutableDictionary(),
+            null,
+            attributeLocation
         );
 
         return new Collected<PrimitiveDefinition>(definition, diagnostics.ToImmutable());
@@ -172,8 +172,8 @@ internal static class PrimitiveCollector {
         INamedTypeSymbol targetTypeSymbol, PrimitiveSerializationMode mode, PrimitiveSignatureContext signatureContext,
         ImmutableArray<DiagnosticValueType>.Builder diagnostics
     ) {
-        Dictionary<BitStreamPrimitiveRole, PrimitiveMethodDefinition> methodsByRole = new();
-        Dictionary<BitStreamPrimitiveRole, Location?> roleLocations = new();
+        Dictionary<BitStreamPrimitiveRole, PrimitiveMethodDefinition> methodsByRole = new Dictionary<BitStreamPrimitiveRole, PrimitiveMethodDefinition>();
+        Dictionary<BitStreamPrimitiveRole, Location?> roleLocations = new Dictionary<BitStreamPrimitiveRole, Location?>();
 
         foreach (IMethodSymbol member in targetTypeSymbol.GetMembers().OfType<IMethodSymbol>()) {
             if (!member.TryGetAttribute(BitStreamTypeNames.PrimitiveMethod, out AttributeData? methodAttribute)) { continue; }
@@ -219,7 +219,7 @@ internal static class PrimitiveCollector {
         return (role, mode) switch {
             (BitStreamPrimitiveRole.Size, _) => new MethodSignatureRule(
                 context.IntType, [MethodSignatureUtility.Value(context.TargetType)],
-                $"public static int MethodName({typeName} value)", RequiresRefExtension: false
+                $"public static int MethodName({typeName} value)", false
             ),
             (BitStreamPrimitiveRole.TryRead, _) => new MethodSignatureRule(
                 context.BoolType, [MethodSignatureUtility.Ref(context.ReadContext), MethodSignatureUtility.Out(context.TargetType)],
@@ -291,15 +291,15 @@ internal static class PrimitiveCollector {
             INamedTypeSymbol? spanType = compilation.GetTypeByMetadataName(BitStreamTypeNames.Span);
 
             return new PrimitiveSignatureContext(
-                TargetType: targetType,
-                WriteContext: compilation.GetTypeByMetadataName(BitStreamTypeNames.WriteContext),
-                ReadContext: compilation.GetTypeByMetadataName(BitStreamTypeNames.ReadContext),
-                ReadOnlySpanOfTarget: readOnlySpanType?.Construct(targetType),
-                SpanOfTarget: spanType?.Construct(targetType),
-                ArrayOfTarget: compilation.CreateArrayTypeSymbol(targetType),
-                IntType: compilation.GetSpecialType(SpecialType.System_Int32),
-                VoidType: compilation.GetSpecialType(SpecialType.System_Void),
-                BoolType: compilation.GetSpecialType(SpecialType.System_Boolean)
+                targetType,
+                compilation.GetTypeByMetadataName(BitStreamTypeNames.WriteContext),
+                compilation.GetTypeByMetadataName(BitStreamTypeNames.ReadContext),
+                readOnlySpanType?.Construct(targetType),
+                spanType?.Construct(targetType),
+                compilation.CreateArrayTypeSymbol(targetType),
+                compilation.GetSpecialType(SpecialType.System_Int32),
+                compilation.GetSpecialType(SpecialType.System_Void),
+                compilation.GetSpecialType(SpecialType.System_Boolean)
             );
         }
 

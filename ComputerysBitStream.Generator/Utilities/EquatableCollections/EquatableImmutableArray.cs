@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -27,7 +27,7 @@ internal readonly struct EquatableImmutableArray<T>(ImmutableArray<T> array) : I
     public IEnumerator<T> GetEnumerator() => ((IEnumerable<T>)_array).GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    public static implicit operator EquatableImmutableArray<T>(ImmutableArray<T> array) => new(array);
+    public static implicit operator EquatableImmutableArray<T>(ImmutableArray<T> array) => new EquatableImmutableArray<T>(array);
     public static implicit operator ImmutableArray<T>(EquatableImmutableArray<T> array) => array._array.IsDefault ? ImmutableArray<T>.Empty : array._array;
 
     public bool IsDefaultOrEmpty => _array.IsDefaultOrEmpty;

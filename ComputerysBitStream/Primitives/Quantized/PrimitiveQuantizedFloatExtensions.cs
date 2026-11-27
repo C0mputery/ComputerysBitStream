@@ -4,7 +4,10 @@ using ComputerysBitStream.Attributes;
 using ComputerysBitStream.Helpers;
 
 namespace ComputerysBitStream.Primitives.Quantized {
-    /// <summary>Built-in reference implementation of <see cref="BitStreamPrimitiveAttribute"/>. See <see cref="BitStreamPrimitiveAuthorDocumentation"/>.</summary>
+    /// <summary>
+    /// Built-in reference implementation of <see cref="BitStreamPrimitiveAttribute"/>. See
+    /// <see cref="BitStreamPrimitiveAuthorDocumentation"/>.
+    /// </summary>
     [BitStreamQuantizedPrimitive(QuantizedEncodingHelper.MinimumBits, BitHelper.FloatSize)]
     [BitStreamPrimitive(typeof(float), "QuantizedFloat", PrimitiveSerializationMode.Quantized)]
     public static class PrimitiveQuantizedFloatExtensions {

@@ -4,18 +4,18 @@ using ComputerysBitStream.Tests.Utilities;
 namespace ComputerysBitStream.Tests.Structs;
 
 public class AliasedStructTests : StructTestSuite<AliasedStruct> {
-    protected override AliasedStruct Value => new() { A = 42, B = 3.14f };
+    protected override AliasedStruct Value => new AliasedStruct { A = 42, B = 3.14f };
 
     protected override AliasedStruct[] Values => [
-        new() { A = 1, B = 1.0f },
-        new() { A = 2, B = 2.0f },
-        new() { A = 3, B = 3.0f }
+        new AliasedStruct { A = 1, B = 1.0f },
+        new AliasedStruct { A = 2, B = 2.0f },
+        new AliasedStruct { A = 3, B = 3.0f }
     ];
 
     protected override int ExpectedMetadataSize => 64;
     protected override Type StructType => typeof(AliasedStruct);
 
-    protected override SerializationOperations<AliasedStruct> Operations { get; } = new() {
+    protected override SerializationOperations<AliasedStruct> Operations { get; } = new SerializationOperations<AliasedStruct> {
         Write = (ref WriteContext context, AliasedStruct value) => context.WriteAliased(value),
         Peek = (ReadContext context) => context.PeekAliased(),
         Read = (ReadContext context) => context.ReadAliased(),
@@ -53,18 +53,18 @@ public class AliasedStructTests : StructTestSuite<AliasedStruct> {
 }
 
 public class AliasedExternalStructTests : StructTestSuite<AliasedExternalStruct> {
-    protected override AliasedExternalStruct Value => new() { X = 99, Y = true };
+    protected override AliasedExternalStruct Value => new AliasedExternalStruct { X = 99, Y = true };
 
     protected override AliasedExternalStruct[] Values => [
-        new() { X = 1, Y = true },
-        new() { X = 2, Y = false },
-        new() { X = 3, Y = true }
+        new AliasedExternalStruct { X = 1, Y = true },
+        new AliasedExternalStruct { X = 2, Y = false },
+        new AliasedExternalStruct { X = 3, Y = true }
     ];
 
     protected override int ExpectedMetadataSize => 33;
     protected override Type StructType => typeof(AliasedExternalStructProxy);
 
-    protected override SerializationOperations<AliasedExternalStruct> Operations { get; } = new() {
+    protected override SerializationOperations<AliasedExternalStruct> Operations { get; } = new SerializationOperations<AliasedExternalStruct> {
         Write = (ref WriteContext context, AliasedExternalStruct value) => context.WriteAliasedExt(value),
         Peek = (ReadContext context) => context.PeekAliasedExt(),
         Read = (ReadContext context) => context.ReadAliasedExt(),
@@ -102,18 +102,18 @@ public class AliasedExternalStructTests : StructTestSuite<AliasedExternalStruct>
 }
 
 public class AliasedIncludeExternalStructTests : StructTestSuite<AliasedIncludeExternalStruct> {
-    protected override AliasedIncludeExternalStruct Value => new() { Included = 7, Ignored = 0 };
+    protected override AliasedIncludeExternalStruct Value => new AliasedIncludeExternalStruct { Included = 7, Ignored = 0 };
 
     protected override AliasedIncludeExternalStruct[] Values => [
-        new() { Included = 1, Ignored = 0 },
-        new() { Included = 2, Ignored = 0 },
-        new() { Included = 3, Ignored = 0 }
+        new AliasedIncludeExternalStruct { Included = 1, Ignored = 0 },
+        new AliasedIncludeExternalStruct { Included = 2, Ignored = 0 },
+        new AliasedIncludeExternalStruct { Included = 3, Ignored = 0 }
     ];
 
     protected override int ExpectedMetadataSize => 32;
     protected override Type StructType => typeof(AliasedIncludeExternalStructProxy);
 
-    protected override SerializationOperations<AliasedIncludeExternalStruct> Operations { get; } = new() {
+    protected override SerializationOperations<AliasedIncludeExternalStruct> Operations { get; } = new SerializationOperations<AliasedIncludeExternalStruct> {
         Write = (ref WriteContext context, AliasedIncludeExternalStruct value) => context.WriteAliasedInc(value),
         Peek = (ReadContext context) => context.PeekAliasedInc(),
         Read = (ReadContext context) => context.ReadAliasedInc(),

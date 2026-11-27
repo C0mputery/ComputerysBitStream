@@ -4,18 +4,18 @@ using ComputerysBitStream.Tests.Utilities;
 namespace ComputerysBitStream.Tests.Structs;
 
 public class StringStructTests : StructTestSuite<StringStruct> {
-    protected override StringStruct Value => new() { Id = 42, Name = "player" };
+    protected override StringStruct Value => new StringStruct { Id = 42, Name = "player" };
 
     protected override StringStruct[] Values => [
-        new() { Id = 1, Name = "alpha" },
-        new() { Id = 2, Name = "" },
-        new() { Id = 3, Name = "cafÃ©" },
+        new StringStruct { Id = 1, Name = "alpha" },
+        new StringStruct { Id = 2, Name = "" },
+        new StringStruct { Id = 3, Name = "cafÃ©" },
     ];
 
     protected override int ExpectedMetadataSize => StructMetadataAssertions.VariableLengthSize;
     protected override Type StructType => typeof(StringStruct);
 
-    protected override SerializationOperations<StringStruct> Operations { get; } = new() {
+    protected override SerializationOperations<StringStruct> Operations { get; } = new SerializationOperations<StringStruct> {
         Write = (ref WriteContext context, StringStruct value) => context.WriteStringStruct(value),
         Peek = (ReadContext context) => context.PeekStringStruct(),
         Read = (ReadContext context) => context.ReadStringStruct(),

@@ -13,7 +13,7 @@ internal static class GeneratedSourceSyntax {
     ];
 
     internal static void EmitStandardUsings(SourceWriter writer, ReadOnlySpan<string> additionalNamespaces = default) {
-        HashSet<string> emittedNamespaces = new(StringComparer.Ordinal);
+        HashSet<string> emittedNamespaces = new HashSet<string>(StringComparer.Ordinal);
         foreach (string namespaceName in StandardUsings) { EmitUsing(writer, emittedNamespaces, namespaceName); }
         foreach (string namespaceName in additionalNamespaces) { EmitUsing(writer, emittedNamespaces, namespaceName); }
         writer.WriteLine();

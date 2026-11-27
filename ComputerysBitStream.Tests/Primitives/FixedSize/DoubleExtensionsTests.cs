@@ -9,7 +9,7 @@ public class DoubleExtensionsTests : PrimitiveSerializationTestSuite<double> {
     protected override double Value => 1.23;
     protected override double[] Values => [1.23, 4.56, 1.23, 1.23, 4.56];
 
-    protected override SerializationOperations<double> Operations { get; } = new() {
+    protected override SerializationOperations<double> Operations { get; } = new SerializationOperations<double> {
         Write = (ref WriteContext context, double value) => context.WriteDouble(value),
         Peek = (ReadContext context) => context.PeekDouble(),
         Read = (ReadContext context) => context.ReadDouble(),
@@ -45,7 +45,7 @@ public class DoubleExtensionsTests : PrimitiveSerializationTestSuite<double> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out double[] values) => context.TryReadDoublesWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<double> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<double> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<double> {
         Write = (ref WriteContext context, double value) => context.WriteDoublePrimitive(value),
         Peek = (ReadContext context) => context.PeekDoublePrimitive(),
         Read = (ReadContext context) => context.ReadDoublePrimitive(),

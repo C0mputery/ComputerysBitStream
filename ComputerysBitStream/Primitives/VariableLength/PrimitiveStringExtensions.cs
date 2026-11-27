@@ -7,10 +7,13 @@ using ComputerysBitStream.Primitives.FixedSize;
 
 namespace ComputerysBitStream.Primitives.VariableLength {
     // we use var length bcs for uints you'd need to write 2,097,152 chars to even equal the number of bytes in the fixed length one
-    /// <summary>Built-in reference implementation of <see cref="BitStreamPrimitiveAttribute"/>. See <see cref="BitStreamPrimitiveAuthorDocumentation"/>.</summary>
+    /// <summary>
+    /// Built-in reference implementation of <see cref="BitStreamPrimitiveAttribute"/>. See
+    /// <see cref="BitStreamPrimitiveAuthorDocumentation"/>.
+    /// </summary>
     [BitStreamPrimitive(typeof(string), PrimitiveSerializationMode.VariableLength)]
     public static class PrimitiveStringExtensions {
-        private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+        private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
 
         /// <inheritdoc cref="BitStreamPrimitiveAuthorDocumentation.PrimitiveContextUsage"/>
         [BitStreamPrimitiveMethod(BitStreamPrimitiveRole.Write)]

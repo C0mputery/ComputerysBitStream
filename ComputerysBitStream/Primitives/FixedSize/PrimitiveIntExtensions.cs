@@ -7,7 +7,10 @@ using System.Runtime.InteropServices;
 using ComputerysBitStream.Helpers;
 
 namespace ComputerysBitStream.Primitives.FixedSize {
-    /// <summary>Built-in reference implementation of <see cref="BitStreamPrimitiveAttribute"/>. See <see cref="BitStreamPrimitiveAuthorDocumentation"/>.</summary>
+    /// <summary>
+    /// Built-in reference implementation of <see cref="BitStreamPrimitiveAttribute"/>. See
+    /// <see cref="BitStreamPrimitiveAuthorDocumentation"/>.
+    /// </summary>
     [BitStreamFixedSizePrimitive(BitHelper.IntSize)]
     [BitStreamPrimitive(typeof(int), PrimitiveSerializationMode.FixedSize)]
     public static class PrimitiveIntExtensions {

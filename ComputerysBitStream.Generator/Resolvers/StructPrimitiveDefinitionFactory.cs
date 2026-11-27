@@ -9,24 +9,24 @@ internal static class StructPrimitiveDefinitionFactory {
     internal static PrimitiveDefinition Create(in ResolvedStructDefinition resolved) {
         StructDefinition source = resolved.Source;
         return new PrimitiveDefinition(
-            ExtensionClassFullyQualifiedName: resolved.PrimitiveExtensionClassFqn,
-            TargetTypeFullyQualifiedName: source.TypeFullyQualifiedName,
-            TargetTypeNamespace: GetTypeNamespace(source.TypeFullyQualifiedName),
-            TargetTypeEmitName: GetEmitTypeName(source.TypeFullyQualifiedName),
-            Alias: source.Alias,
-            Namespace: source.Namespace,
-            Mode: resolved.Mode,
-            FixedSize: resolved.FixedSize,
-            MinBits: null,
-            MaxBits: null,
-            Methods: resolved.Methods,
-            Settings: source.Settings,
-            Location: source.Location
+            resolved.PrimitiveExtensionClassFqn,
+            source.TypeFullyQualifiedName,
+            GetTypeNamespace(source.TypeFullyQualifiedName),
+            GetEmitTypeName(source.TypeFullyQualifiedName),
+            source.Alias,
+            source.Namespace,
+            resolved.Mode,
+            resolved.FixedSize,
+            null,
+            null,
+            resolved.Methods,
+            source.Settings,
+            source.Location
         );
     }
 
     internal static EquatableImmutableDictionary<BitStreamPrimitiveRole, PrimitiveMethodDefinition> CreateMethodDefinitions(string alias, PrimitiveSerializationMode mode) {
-        Dictionary<BitStreamPrimitiveRole, PrimitiveMethodDefinition> methods = new() {
+        Dictionary<BitStreamPrimitiveRole, PrimitiveMethodDefinition> methods = new Dictionary<BitStreamPrimitiveRole, PrimitiveMethodDefinition> {
             [BitStreamPrimitiveRole.Write] = new PrimitiveMethodDefinition(GetMethodName(alias, BitStreamPrimitiveRole.Write), true),
             [BitStreamPrimitiveRole.WriteSpan] = new PrimitiveMethodDefinition(GetMethodName(alias, BitStreamPrimitiveRole.WriteSpan), true),
             [BitStreamPrimitiveRole.Peek] = new PrimitiveMethodDefinition(GetMethodName(alias, BitStreamPrimitiveRole.Peek), true),

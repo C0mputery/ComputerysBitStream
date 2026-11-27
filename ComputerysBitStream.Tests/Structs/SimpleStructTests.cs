@@ -4,18 +4,18 @@ using ComputerysBitStream.Tests.Utilities;
 namespace ComputerysBitStream.Tests.Structs;
 
 public class SimpleStructTests : StructTestSuite<SimpleStruct> {
-    protected override SimpleStruct Value => new() { X = 42, Y = 3.14f, Z = true };
+    protected override SimpleStruct Value => new SimpleStruct { X = 42, Y = 3.14f, Z = true };
 
     protected override SimpleStruct[] Values => [
-        new() { X = 1, Y = 1.0f, Z = true },
-        new() { X = 2, Y = 2.0f, Z = false },
-        new() { X = 3, Y = 3.0f, Z = true }
+        new SimpleStruct { X = 1, Y = 1.0f, Z = true },
+        new SimpleStruct { X = 2, Y = 2.0f, Z = false },
+        new SimpleStruct { X = 3, Y = 3.0f, Z = true }
     ];
 
     protected override int ExpectedMetadataSize => 65;
     protected override Type StructType => typeof(SimpleStruct);
 
-    protected override SerializationOperations<SimpleStruct> Operations { get; } = new() {
+    protected override SerializationOperations<SimpleStruct> Operations { get; } = new SerializationOperations<SimpleStruct> {
         Write = (ref WriteContext context, SimpleStruct value) => context.WriteSimpleStruct(value),
         Peek = (ReadContext context) => context.PeekSimpleStruct(),
         Read = (ReadContext context) => context.ReadSimpleStruct(),

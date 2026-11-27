@@ -16,11 +16,13 @@ public sealed class PrimitiveMethodUsageAnalyzer : DiagnosticAnalyzer {
     public override void Initialize(AnalysisContext context) {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterCompilationStartAction(startContext => {
-            INamedTypeSymbol? restrictedAttribute = startContext.Compilation.GetTypeByMetadataName(BitStreamTypeNames.RestrictedPrimitiveMethod);
-            if (restrictedAttribute is null) { return; }
-            startContext.RegisterSyntaxNodeAction(analysisContext => AnalyzeInvocation(analysisContext, restrictedAttribute), SyntaxKind.InvocationExpression);
-        });
+        context.RegisterCompilationStartAction(
+            startContext => {
+                INamedTypeSymbol? restrictedAttribute = startContext.Compilation.GetTypeByMetadataName(BitStreamTypeNames.RestrictedPrimitiveMethod);
+                if (restrictedAttribute is null) { return; }
+                startContext.RegisterSyntaxNodeAction(analysisContext => AnalyzeInvocation(analysisContext, restrictedAttribute), SyntaxKind.InvocationExpression);
+            }
+        );
     }
 
     private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, INamedTypeSymbol restrictedAttribute) {

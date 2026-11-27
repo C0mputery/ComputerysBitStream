@@ -111,10 +111,10 @@ internal readonly ref struct SettingsCollectionSession(Compilation compilation) 
         ImmutableArray<string> interfaceFullyQualifiedNames,
         Location? location
     ) {
-        Dictionary<string, PrimitiveDefinition> includedPrimitives = new();
-        Dictionary<(string TargetType, PrimitiveSerializationMode Mode), string> primitiveKeysByTargetAndMode = new();
-        Dictionary<string, StructDefinition> localStructs = new();
-        Dictionary<string, ExternalStructDefinition> externalStructs = new();
+        Dictionary<string, PrimitiveDefinition> includedPrimitives = new Dictionary<string, PrimitiveDefinition>();
+        Dictionary<(string TargetType, PrimitiveSerializationMode Mode), string> primitiveKeysByTargetAndMode = new Dictionary<(string TargetType, PrimitiveSerializationMode Mode), string>();
+        Dictionary<string, StructDefinition> localStructs = new Dictionary<string, StructDefinition>();
+        Dictionary<string, ExternalStructDefinition> externalStructs = new Dictionary<string, ExternalStructDefinition>();
         ImmutableArray<DiagnosticValueType>.Builder diagnostics = ImmutableArray.CreateBuilder<DiagnosticValueType>();
 
         foreach (ITypeSymbol symbol in symbolsToInspect) {
@@ -147,12 +147,14 @@ internal readonly ref struct SettingsCollectionSession(Compilation compilation) 
                         (string TargetType, PrimitiveSerializationMode Mode) primitiveTarget = (primitive.TargetTypeFullyQualifiedName, primitive.Mode);
 
                         if (!seenPrimitiveTargetsOnInterface.Add(primitiveTarget)) {
-                            diagnostics.Add(new DiagnosticValueType(
-                                DiagnosticDescriptors.DuplicatePrimitiveTargetAndMode,
-                                attributeData.GetLocation(),
-                                primitive.TargetTypeFullyQualifiedName,
-                                primitive.Mode
-                            ));
+                            diagnostics.Add(
+                                new DiagnosticValueType(
+                                    DiagnosticDescriptors.DuplicatePrimitiveTargetAndMode,
+                                    attributeData.GetLocation(),
+                                    primitive.TargetTypeFullyQualifiedName,
+                                    primitive.Mode
+                                )
+                            );
                         }
                         else {
                             if (primitiveKeysByTargetAndMode.TryGetValue(primitiveTarget, out string? previousKey) && previousKey != primitiveKey) {
@@ -217,11 +219,11 @@ internal readonly ref struct SettingsCollectionSession(Compilation compilation) 
                         resolvedAlias = DisplayNameUtility.GetDisplayName(targetStruct);
                     }
 
-                    ExternalStructDefinition externalStruct = new(
-                        TypeFullyQualifiedName: resolvedTypeSymbol.GetFullyQualifiedName(),
-                        Alias: resolvedAlias,
-                        Size: size,
-                        ExtensionNamespace: serializerSymbol.GetFullyQualifiedNamespace()
+                    ExternalStructDefinition externalStruct = new ExternalStructDefinition(
+                        resolvedTypeSymbol.GetFullyQualifiedName(),
+                        resolvedAlias,
+                        size,
+                        serializerSymbol.GetFullyQualifiedNamespace()
                     );
                     if (!seenExternalStructKeysOnInterface.Add(externalStruct.TypeFullyQualifiedName)) {
                         diagnostics.Add(new DiagnosticValueType(DiagnosticDescriptors.DuplicateIncludedExternalStruct, attributeData.GetLocation(), externalStruct.TypeFullyQualifiedName));
@@ -236,12 +238,12 @@ internal readonly ref struct SettingsCollectionSession(Compilation compilation) 
             }
         }
 
-        SettingsDefinition settings = new(
-            InterfaceFullyQualifiedNames: interfaceFullyQualifiedNames,
-            Primitives: includedPrimitives.ToImmutableDictionary(),
-            Structs: localStructs.ToImmutableDictionary(),
-            ExternalStructs: externalStructs.ToImmutableDictionary(),
-            Location: location
+        SettingsDefinition settings = new SettingsDefinition(
+            interfaceFullyQualifiedNames,
+            includedPrimitives.ToImmutableDictionary(),
+            localStructs.ToImmutableDictionary(),
+            externalStructs.ToImmutableDictionary(),
+            location
         );
         return new Collected<SettingsDefinition>(settings, diagnostics.ToImmutable());
     }
@@ -279,11 +281,7 @@ internal readonly ref struct SettingsCollectionSession(Compilation compilation) 
             return new Collected<SettingsReference?>(null, diagnosticArray);
         }
 
-        SettingsReference settingsReference = new(
-            LocalSettingsInterfaceFullyQualifiedNames: localInterfaceNames.ToImmutable(),
-            ExternalSettings: externalSettings,
-            Location: location
-        );
+        SettingsReference settingsReference = new SettingsReference(localInterfaceNames.ToImmutable(), externalSettings, location);
         return new Collected<SettingsReference?>(settingsReference, diagnosticArray);
     }
 
@@ -293,11 +291,11 @@ internal readonly ref struct SettingsCollectionSession(Compilation compilation) 
 
     private static SettingsDefinition CreateEmptySettings(ValueTypeLocation? location = null) {
         return new SettingsDefinition(
-            InterfaceFullyQualifiedNames: [],
-            Primitives: ImmutableDictionary<string, PrimitiveDefinition>.Empty,
-            Structs: ImmutableDictionary<string, StructDefinition>.Empty,
-            ExternalStructs: ImmutableDictionary<string, ExternalStructDefinition>.Empty,
-            Location: location
+            [],
+            ImmutableDictionary<string, PrimitiveDefinition>.Empty,
+            ImmutableDictionary<string, StructDefinition>.Empty,
+            ImmutableDictionary<string, ExternalStructDefinition>.Empty,
+            location
         );
     }
 

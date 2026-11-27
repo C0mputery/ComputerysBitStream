@@ -5,11 +5,11 @@ namespace ComputerysBitStream.Generator.Roslyn;
 internal readonly record struct ParameterSpec(ITypeSymbol? Type, RefKind? RefKind);
 
 internal static class MethodSignatureUtility {
-    internal static ParameterSpec Ref(ITypeSymbol? type) => new(type, RefKind.Ref);
+    internal static ParameterSpec Ref(ITypeSymbol? type) => new ParameterSpec(type, RefKind.Ref);
 
-    internal static ParameterSpec Value(ITypeSymbol? type) => new(type, null);
+    internal static ParameterSpec Value(ITypeSymbol? type) => new ParameterSpec(type, null);
 
-    internal static ParameterSpec Out(ITypeSymbol? type) => new(type, RefKind.Out);
+    internal static ParameterSpec Out(ITypeSymbol? type) => new ParameterSpec(type, RefKind.Out);
 
     internal static bool IsRefExtensionMethod(IMethodSymbol method) => method.Parameters.Length > 0 && method.IsExtensionMethod && method.Parameters[0].RefKind == RefKind.Ref;
 

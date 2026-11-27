@@ -9,7 +9,7 @@ public class UIntExtensionsTests : PrimitiveSerializationTestSuite<uint> {
     protected override uint Value => 42u;
     protected override uint[] Values => [42u, 100u, 42u, 42u, 100u];
 
-    protected override SerializationOperations<uint> Operations { get; } = new() {
+    protected override SerializationOperations<uint> Operations { get; } = new SerializationOperations<uint> {
         Write = (ref WriteContext context, uint value) => context.WriteUInt(value),
         Peek = (ReadContext context) => context.PeekUInt(),
         Read = (ReadContext context) => context.ReadUInt(),
@@ -45,7 +45,7 @@ public class UIntExtensionsTests : PrimitiveSerializationTestSuite<uint> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out uint[] values) => context.TryReadUIntsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<uint> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<uint> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<uint> {
         Write = (ref WriteContext context, uint value) => context.WriteUIntPrimitive(value),
         Peek = (ReadContext context) => context.PeekUIntPrimitive(),
         Read = (ReadContext context) => context.ReadUIntPrimitive(),

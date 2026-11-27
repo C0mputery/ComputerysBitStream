@@ -5,7 +5,7 @@ using System.Text;
 namespace ComputerysBitStream.Generator.Emission;
 
 internal sealed class SourceWriter {
-    private readonly StringBuilder _builder = new();
+    private readonly StringBuilder _builder = new StringBuilder();
     private int _indent;
 
     public int Indent {
@@ -47,7 +47,7 @@ internal sealed class SourceWriter {
         StringBuilder builder = new StringBuilder(text.Length + relativeIndent * 4 * (lines.Length - 1));
         builder.Append(lines[0]);
 
-        string padding = new(' ', relativeIndent * 4);
+        string padding = new string(' ', relativeIndent * 4);
         for (int i = 1; i < lines.Length; i++) {
             builder.AppendLine();
             if (lines[i].Length != 0) {

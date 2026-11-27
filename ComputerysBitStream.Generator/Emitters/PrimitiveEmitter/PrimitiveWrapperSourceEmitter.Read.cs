@@ -544,7 +544,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
         }
 
         return $$"""
-                 {{ReadBitsNeededGuard("count", ArrayReadFailStatement(empty), restorePositionOnFail: true)}}
+                 {{ReadBitsNeededGuard("count", ArrayReadFailStatement(empty), true)}}
                  values = {{_extensionClass}}.{{Method(BitStreamPrimitiveRole.PeekArray)}}(ref context, count{{_extraArgs}});
                  context.Position = startPosition;
 
@@ -561,7 +561,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
         }
 
         return $$"""
-                 {{ReadBitsNeededGuard("count", ArrayReadFailStatement(empty), restorePositionOnFail: true)}}
+                 {{ReadBitsNeededGuard("count", ArrayReadFailStatement(empty), true)}}
                  values = {{_extensionClass}}.{{Method(BitStreamPrimitiveRole.ReadArray)}}(ref context, count{{_extraArgs}});
                  return true;
                  """;
@@ -578,7 +578,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
         }
 
         return $$"""
-                 {{ReadBitsNeededGuard("count", ArrayReadFailStatement(empty), restorePositionOnFail: false)}}
+                 {{ReadBitsNeededGuard("count", ArrayReadFailStatement(empty), false)}}
                  values = {{_extensionClass}}.{{Method(BitStreamPrimitiveRole.PeekArray)}}(ref context, count{{_extraArgs}});
                  return true;
                  """;
@@ -594,7 +594,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
         }
 
         return $$"""
-                 {{ReadBitsNeededGuard("count", ArrayReadFailStatement(empty), restorePositionOnFail: false)}}
+                 {{ReadBitsNeededGuard("count", ArrayReadFailStatement(empty), false)}}
                  values = {{_extensionClass}}.{{Method(BitStreamPrimitiveRole.ReadArray)}}(ref context, count{{_extraArgs}});
                  return true;
                  """;
@@ -610,7 +610,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
         }
 
         return $$"""
-                 {{ReadBitsNeededGuard("count", "return false;", restorePositionOnFail: true)}}
+                 {{ReadBitsNeededGuard("count", "return false;", true)}}
                  {{_extensionClass}}.{{Method(BitStreamPrimitiveRole.PeekSpan)}}(ref context, count, destination{{_extraArgs}});
                  context.Position = startPosition;
 
@@ -627,7 +627,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
         }
 
         return $$"""
-                 {{ReadBitsNeededGuard("count", "return false;", restorePositionOnFail: true)}}
+                 {{ReadBitsNeededGuard("count", "return false;", true)}}
                  {{_extensionClass}}.{{Method(BitStreamPrimitiveRole.ReadSpan)}}(ref context, count, destination{{_extraArgs}});
                  return true;
                  """;
@@ -644,7 +644,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
         }
 
         return $$"""
-                 {{ReadBitsNeededGuard("count", "return false;", restorePositionOnFail: false)}}
+                 {{ReadBitsNeededGuard("count", "return false;", false)}}
                  {{_extensionClass}}.{{Method(BitStreamPrimitiveRole.PeekSpan)}}(ref context, count, destination{{_extraArgs}});
                  return true;
                  """;
@@ -660,7 +660,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
         }
 
         return $$"""
-                 {{ReadBitsNeededGuard("count", "return false;", restorePositionOnFail: false)}}
+                 {{ReadBitsNeededGuard("count", "return false;", false)}}
                  {{_extensionClass}}.{{Method(BitStreamPrimitiveRole.ReadSpan)}}(ref context, count, destination{{_extraArgs}});
                  return true;
                  """;

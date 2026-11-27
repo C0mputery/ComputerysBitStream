@@ -18,7 +18,7 @@ public class QuantizedDecimalExtensionsTests : QuantizedExtensionTestSuite<decim
         Assert.Equal(expected, actual, Precision);
     }
 
-    protected override SerializationOperations<decimal> Operations { get; } = new() {
+    protected override SerializationOperations<decimal> Operations { get; } = new SerializationOperations<decimal> {
         Write = (ref WriteContext context, decimal value) => context.WriteQuantizedDecimal(value, Min, Max, BitCount),
         Peek = (ReadContext context) => context.PeekQuantizedDecimal(Min, Max, BitCount),
         Read = (ReadContext context) => context.ReadQuantizedDecimal(Min, Max, BitCount),
@@ -54,7 +54,7 @@ public class QuantizedDecimalExtensionsTests : QuantizedExtensionTestSuite<decim
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out decimal[] values) => context.TryReadQuantizedDecimalsWithMaxCount(maxCount, Min, Max, BitCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<decimal> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<decimal> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<decimal> {
         Write = (ref WriteContext context, decimal value) => context.WriteQuantizedDecimalPrimitive(value, Min, Max, BitCount),
         Peek = (ReadContext context) => context.PeekQuantizedDecimalPrimitive(Min, Max, BitCount),
         Read = (ReadContext context) => context.ReadQuantizedDecimalPrimitive(Min, Max, BitCount),

@@ -4,18 +4,18 @@ using ComputerysBitStream.Tests.Utilities;
 namespace ComputerysBitStream.Tests.Structs;
 
 public class ExternalPlainStructTests : StructTestSuite<ExternalPlainStruct> {
-    protected override ExternalPlainStruct Value => new() { X = 42, Y = 3.14f };
+    protected override ExternalPlainStruct Value => new ExternalPlainStruct { X = 42, Y = 3.14f };
 
     protected override ExternalPlainStruct[] Values => [
-        new() { X = 1, Y = 1.0f },
-        new() { X = 2, Y = 2.0f },
-        new() { X = 3, Y = 3.0f }
+        new ExternalPlainStruct { X = 1, Y = 1.0f },
+        new ExternalPlainStruct { X = 2, Y = 2.0f },
+        new ExternalPlainStruct { X = 3, Y = 3.0f }
     ];
 
     protected override int ExpectedMetadataSize => 64;
     protected override Type StructType => typeof(ExternalPlainStructProxy);
 
-    protected override SerializationOperations<ExternalPlainStruct> Operations { get; } = new() {
+    protected override SerializationOperations<ExternalPlainStruct> Operations { get; } = new SerializationOperations<ExternalPlainStruct> {
         Write = (ref WriteContext context, ExternalPlainStruct value) => context.WriteExternalPlainStruct(value),
         Peek = (ReadContext context) => context.PeekExternalPlainStruct(),
         Read = (ReadContext context) => context.ReadExternalPlainStruct(),
@@ -53,18 +53,18 @@ public class ExternalPlainStructTests : StructTestSuite<ExternalPlainStruct> {
 }
 
 public class CaseTestStructTests : StructTestSuite<CaseTestStruct> {
-    protected override CaseTestStruct Value => new() { Value = 123 };
+    protected override CaseTestStruct Value => new CaseTestStruct { Value = 123 };
 
     protected override CaseTestStruct[] Values => [
-        new() { Value = 1 },
-        new() { Value = 2 },
-        new() { Value = 3 }
+        new CaseTestStruct { Value = 1 },
+        new CaseTestStruct { Value = 2 },
+        new CaseTestStruct { Value = 3 }
     ];
 
     protected override int ExpectedMetadataSize => 32;
     protected override Type StructType => typeof(CaseTestStructProxyCorrect);
 
-    protected override SerializationOperations<CaseTestStruct> Operations { get; } = new() {
+    protected override SerializationOperations<CaseTestStruct> Operations { get; } = new SerializationOperations<CaseTestStruct> {
         Write = (ref WriteContext context, CaseTestStruct value) => context.WriteCaseTestStruct(value),
         Peek = (ReadContext context) => context.PeekCaseTestStruct(),
         Read = (ReadContext context) => context.ReadCaseTestStruct(),

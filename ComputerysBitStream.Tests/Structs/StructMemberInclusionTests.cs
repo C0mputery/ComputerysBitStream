@@ -6,7 +6,7 @@ namespace ComputerysBitStream.Tests.Structs;
 public class StructMemberInclusionTests {
     [Fact]
     public void DefaultPublicProperties_AreSerialized() {
-        MemberInclusionStruct original = new() {
+        MemberInclusionStruct original = new MemberInclusionStruct {
             Health = 100,
             Speed = 4.5f,
             DebugOnly = 999,

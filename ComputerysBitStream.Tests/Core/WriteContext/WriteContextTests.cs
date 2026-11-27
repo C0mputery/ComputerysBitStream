@@ -12,7 +12,7 @@ public class WriteContextTests {
     public void Constructor_WithBuffer_ShouldSetInitialState() {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
 
-        WriteContext context = new(buffer);
+        WriteContext context = new WriteContext(buffer);
 
         Assert.Equal(0, context.Position);
         Assert.Equal(buffer.Length * BitHelper.ULongSize, context.Capacity);
@@ -23,7 +23,7 @@ public class WriteContextTests {
     public void Constructor_WithPosition_ShouldSetPositionAndCapacity(int initialOffset) {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
 
-        WriteContext context = new(buffer, initialOffset);
+        WriteContext context = new WriteContext(buffer, initialOffset);
 
         Assert.Equal(initialOffset, context.Position);
         Assert.Equal(buffer.Length * BitHelper.ULongSize, context.Capacity);
@@ -35,7 +35,7 @@ public class WriteContextTests {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
         int capacity = buffer.Length * BitHelper.ULongSize - 9;
 
-        WriteContext context = new(buffer, initialOffset, capacity);
+        WriteContext context = new WriteContext(buffer, initialOffset, capacity);
 
         Assert.Equal(initialOffset, context.Position);
         Assert.Equal(capacity, context.Capacity);
@@ -48,7 +48,7 @@ public class WriteContextTests {
         ulong[] expected = buffer.ToArray();
         bool value = (initialOffset & 1) == 0;
 
-        WriteContext context = new(buffer, initialOffset);
+        WriteContext context = new WriteContext(buffer, initialOffset);
         WriteBits(expected, initialOffset, value ? 1UL : 0UL, 1);
 
         context.WriteBitPrimitive(value);
@@ -65,7 +65,7 @@ public class WriteContextTests {
         foreach (int count in WriteCounts) {
             ulong[] buffer = CreatePatternBuffer();
             ulong[] expected = buffer.ToArray();
-            WriteContext context = new(buffer, initialOffset);
+            WriteContext context = new WriteContext(buffer, initialOffset);
 
             WriteBits(expected, initialOffset, value, count);
             context.WriteBitsPrimitive(value, count);
@@ -84,7 +84,7 @@ public class WriteContextTests {
         ulong[] buffer = CreatePatternBuffer();
         ulong[] expected = buffer.ToArray();
 
-        WriteContext context = new(buffer, initialOffset);
+        WriteContext context = new WriteContext(buffer, initialOffset);
         WriteBits(expected, initialOffset, source, count);
 
         context.WriteBitsPrimitive(source, count);
@@ -96,7 +96,7 @@ public class WriteContextTests {
     [Fact]
     public void ReserveBitsPrimitive_ShouldAdvancePosition() {
         ulong[] buffer = new ulong[2];
-        WriteContext context = new(buffer, 5);
+        WriteContext context = new WriteContext(buffer, 5);
 
         context.ReserveBitsPrimitive(12);
 
@@ -106,7 +106,7 @@ public class WriteContextTests {
     [Fact]
     public void SetPositionPrimitive_ShouldSetPosition() {
         ulong[] buffer = new ulong[2];
-        WriteContext context = new(buffer);
+        WriteContext context = new WriteContext(buffer);
 
         context.SetPositionPrimitive(23);
 
@@ -118,7 +118,7 @@ public class WriteContextTests {
         ulong[] buffer = new ulong[1];
         buffer[0] = ulong.MaxValue;
 
-        WriteContext context = new(buffer, 10);
+        WriteContext context = new WriteContext(buffer, 10);
         Span<byte> bytes = context.WrittenBytesSpanPrimitive();
 
         Assert.Equal(2, bytes.Length);
@@ -137,7 +137,7 @@ public class WriteContextTests {
         ulong[] buffer = new ulong[1];
         buffer[0] = ulong.MaxValue;
 
-        WriteContext context = new(buffer, position);
+        WriteContext context = new WriteContext(buffer, position);
         Span<byte> bytes = context.GetWrittenBytes();
 
         Assert.Equal(BitHelper.BitsToBytes(position), bytes.Length);
@@ -152,7 +152,7 @@ public class WriteContextTests {
         ulong[] buffer = new ulong[1];
         buffer[0] = ulong.MaxValue;
 
-        WriteContext context = new(buffer, position);
+        WriteContext context = new WriteContext(buffer, position);
         Span<byte> bytes = context.GetWrittenBytes();
 
         Assert.Equal(BitHelper.BitsToBytes(position), bytes.Length);
@@ -164,7 +164,7 @@ public class WriteContextTests {
         ulong[] buffer = new ulong[1];
         buffer[0] = ulong.MaxValue;
 
-        WriteContext context = new(buffer, 0);
+        WriteContext context = new WriteContext(buffer, 0);
         Span<byte> bytes = context.GetWrittenBytes();
 
         Assert.Equal(0, bytes.Length);
@@ -174,7 +174,7 @@ public class WriteContextTests {
     public void ToBytes_ShouldMaskLastByteAcrossUlongBoundary() {
         ulong[] buffer = [ulong.MaxValue, ulong.MaxValue];
 
-        WriteContext context = new(buffer, 71);
+        WriteContext context = new WriteContext(buffer, 71);
         Span<byte> bytes = context.GetWrittenBytes();
 
         Assert.Equal(BitHelper.BitsToBytes(71), bytes.Length);
@@ -184,7 +184,7 @@ public class WriteContextTests {
     [Fact]
     public void ThrowIfInsufficientSpace_WhenEnoughCapacity_ShouldNotThrow() {
         ulong[] buffer = new ulong[1];
-        WriteContext context = new(buffer, 60, 64);
+        WriteContext context = new WriteContext(buffer, 60, 64);
 
         context.ThrowIfInsufficientSpace("UInt", 4);
     }
@@ -192,7 +192,7 @@ public class WriteContextTests {
     [Fact]
     public void ThrowIfInsufficientSpace_WhenInsufficientCapacity_ShouldThrowWithDetails() {
         ulong[] buffer = new ulong[1];
-        WriteContext context = new(buffer, 62, 64);
+        WriteContext context = new WriteContext(buffer, 62, 64);
 
         InsufficientWriteCapacityException? exception = null;
         try { context.ThrowIfInsufficientSpace("UInt", 3); }

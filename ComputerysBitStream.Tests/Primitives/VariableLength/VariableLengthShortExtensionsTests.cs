@@ -10,7 +10,7 @@ public class VariableLengthShortExtensionsTests : VariableLengthExtensionTestSui
     protected override short[] Values => [42, 0, -1000];
     protected override int GetSize(short value) => PrimitiveVariableLengthShortExtensions.GetVariableLengthShortSize(value);
 
-    protected override SerializationOperations<short> Operations { get; } = new() {
+    protected override SerializationOperations<short> Operations { get; } = new SerializationOperations<short> {
         Write = (ref WriteContext context, short value) => context.WriteVariableLengthShort(value),
         Peek = (ReadContext context) => context.PeekVariableLengthShort(),
         Read = (ReadContext context) => context.ReadVariableLengthShort(),
@@ -46,7 +46,7 @@ public class VariableLengthShortExtensionsTests : VariableLengthExtensionTestSui
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out short[] values) => context.TryReadVariableLengthShortsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<short> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<short> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<short> {
         Write = (ref WriteContext context, short value) => context.WriteVariableLengthShortPrimitive(value),
         Peek = (ReadContext context) => context.PeekVariableLengthShortPrimitive(),
         Read = (ReadContext context) => context.ReadVariableLengthShortPrimitive(),

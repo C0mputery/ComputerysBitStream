@@ -8,14 +8,14 @@ namespace ComputerysBitStream.Generator.Roslyn;
 
 internal static class SymbolExtensions {
     private static readonly SymbolDisplayFormat FullyQualifiedFormatWithoutUseSpecialTypesAndGlobal = new SymbolDisplayFormat(
-        globalNamespaceStyle: SymbolDisplayGlobalNamespaceStyle.Omitted,
-        typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
-        genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
+        SymbolDisplayGlobalNamespaceStyle.Omitted,
+        SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
+        SymbolDisplayGenericsOptions.IncludeTypeParameters,
         miscellaneousOptions:
         SymbolDisplayMiscellaneousOptions.EscapeKeywordIdentifiers
     );
 
-    private static readonly SymbolDisplayFormat EmitTypeFormat = new(miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes | SymbolDisplayMiscellaneousOptions.EscapeKeywordIdentifiers);
+    private static readonly SymbolDisplayFormat EmitTypeFormat = new SymbolDisplayFormat(miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes | SymbolDisplayMiscellaneousOptions.EscapeKeywordIdentifiers);
 
     public static string GetFullyQualifiedName(this ISymbol symbol) { return symbol.ToDisplayString(FullyQualifiedFormatWithoutUseSpecialTypesAndGlobal); }
 

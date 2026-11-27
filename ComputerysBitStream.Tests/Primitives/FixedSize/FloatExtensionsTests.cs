@@ -9,7 +9,7 @@ public class FloatExtensionsTests : PrimitiveSerializationTestSuite<float> {
     protected override float Value => 1.23f;
     protected override float[] Values => [1.23f, 4.56f, 1.23f, 1.23f, 4.56f];
 
-    protected override SerializationOperations<float> Operations { get; } = new() {
+    protected override SerializationOperations<float> Operations { get; } = new SerializationOperations<float> {
         Write = (ref WriteContext context, float value) => context.WriteFloat(value),
         Peek = (ReadContext context) => context.PeekFloat(),
         Read = (ReadContext context) => context.ReadFloat(),
@@ -45,7 +45,7 @@ public class FloatExtensionsTests : PrimitiveSerializationTestSuite<float> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out float[] values) => context.TryReadFloatsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<float> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<float> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<float> {
         Write = (ref WriteContext context, float value) => context.WriteFloatPrimitive(value),
         Peek = (ReadContext context) => context.PeekFloatPrimitive(),
         Read = (ReadContext context) => context.ReadFloatPrimitive(),

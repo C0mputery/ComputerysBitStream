@@ -9,7 +9,7 @@ namespace ComputerysBitStream.Generator;
 
 internal readonly ref partial struct ExecutionContext {
     internal static void Run(SourceProductionContext context, AllCollectedData data) {
-        ExecutionContext executionContext = new(context, data);
+        ExecutionContext executionContext = new ExecutionContext(context, data);
         executionContext.RunCore();
     }
 
@@ -26,10 +26,14 @@ internal readonly ref partial struct ExecutionContext {
 
         ImmutableArray<SettingsDefinition> globalSettingsDataArray = UnwrapValidSettingsArray(data.GlobalSettings);
         if (globalSettingsDataArray.Length > 1) {
-            string conflictingDefinitions = string.Join("; ", globalSettingsDataArray.Select(static settings => {
-                ImmutableArray<string> interfaces = settings.InterfaceFullyQualifiedNames;
-                return interfaces.IsDefaultOrEmpty ? "(no interfaces)" : string.Join(", ", interfaces);
-            }));
+            string conflictingDefinitions = string.Join(
+                "; ", globalSettingsDataArray.Select(
+                    static settings => {
+                        ImmutableArray<string> interfaces = settings.InterfaceFullyQualifiedNames;
+                        return interfaces.IsDefaultOrEmpty ? "(no interfaces)" : string.Join(", ", interfaces);
+                    }
+                )
+            );
             ReportDiagnostics(ImmutableArray.Create(new DiagnosticValueType(DiagnosticDescriptors.MultipleGlobalSettings, globalSettingsDataArray[0].Location, conflictingDefinitions)));
         }
         _globalSettings = globalSettingsDataArray.Length > 0 ? globalSettingsDataArray[0] : fallbackGlobalSetting;
@@ -42,7 +46,7 @@ internal readonly ref partial struct ExecutionContext {
     }
 
     private static ImmutableDictionary<string, SettingsDefinition> BuildLocalSettingsDictionary(ImmutableArray<SettingsDefinition> localSettingsArray) {
-        Dictionary<string, SettingsDefinition> settingsByInterface = new();
+        Dictionary<string, SettingsDefinition> settingsByInterface = new Dictionary<string, SettingsDefinition>();
         foreach (SettingsDefinition settings in localSettingsArray) {
             foreach (string interfaceName in settings.InterfaceFullyQualifiedNames) { settingsByInterface[interfaceName] = settings; }
         }
@@ -55,11 +59,11 @@ internal readonly ref partial struct ExecutionContext {
         return collected.IsValid
             ? collected.Value
             : new SettingsDefinition(
-                InterfaceFullyQualifiedNames: [],
-                Primitives: ImmutableDictionary<string, PrimitiveDefinition>.Empty,
-                Structs: ImmutableDictionary<string, StructDefinition>.Empty,
-                ExternalStructs: ImmutableDictionary<string, ExternalStructDefinition>.Empty,
-                Location: null
+                [],
+                ImmutableDictionary<string, PrimitiveDefinition>.Empty,
+                ImmutableDictionary<string, StructDefinition>.Empty,
+                ImmutableDictionary<string, ExternalStructDefinition>.Empty,
+                null
             );
     }
 

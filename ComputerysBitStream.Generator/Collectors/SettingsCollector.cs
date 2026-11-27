@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using ComputerysBitStream.Generator.Diagnostics;
@@ -11,9 +11,9 @@ namespace ComputerysBitStream.Generator.Collectors;
 internal static class SettingsCollector {
     public static IncrementalValuesProvider<Collected<SettingsDefinition>> GetSettingsData(IncrementalGeneratorInitializationContext context) {
         return context.SyntaxProvider.ForAttributeWithMetadataName(
-            fullyQualifiedMetadataName: BitStreamTypeNames.Settings,
-            predicate: (SyntaxNode node, CancellationToken _) => node is InterfaceDeclarationSyntax,
-            transform: SettingsAttributeDataTransform
+            BitStreamTypeNames.Settings,
+            (SyntaxNode node, CancellationToken _) => node is InterfaceDeclarationSyntax,
+            SettingsAttributeDataTransform
         );
     }
 
@@ -23,9 +23,9 @@ internal static class SettingsCollector {
 
     public static IncrementalValuesProvider<Collected<SettingsDefinition>> GetGlobalSettingsData(IncrementalGeneratorInitializationContext context) {
         IncrementalValuesProvider<ImmutableArray<Collected<SettingsDefinition>>> globalSettings = context.SyntaxProvider.ForAttributeWithMetadataName(
-            fullyQualifiedMetadataName: BitStreamTypeNames.DefaultSettings,
-            predicate: (SyntaxNode node, CancellationToken _) => node is CompilationUnitSyntax,
-            transform: GlobalSettingsAttributeDataTransform
+            BitStreamTypeNames.DefaultSettings,
+            (SyntaxNode node, CancellationToken _) => node is CompilationUnitSyntax,
+            GlobalSettingsAttributeDataTransform
         );
         return globalSettings.SelectMany((array, _) => array);
     }
@@ -64,11 +64,11 @@ internal static class SettingsCollector {
 
     private static SettingsDefinition CreateEmptySettings() {
         return new SettingsDefinition(
-            InterfaceFullyQualifiedNames: [],
-            Primitives: ImmutableDictionary<string, PrimitiveDefinition>.Empty,
-            Structs: ImmutableDictionary<string, StructDefinition>.Empty,
-            ExternalStructs: ImmutableDictionary<string, ExternalStructDefinition>.Empty,
-            Location: null
+            [],
+            ImmutableDictionary<string, PrimitiveDefinition>.Empty,
+            ImmutableDictionary<string, StructDefinition>.Empty,
+            ImmutableDictionary<string, ExternalStructDefinition>.Empty,
+            null
         );
     }
 }

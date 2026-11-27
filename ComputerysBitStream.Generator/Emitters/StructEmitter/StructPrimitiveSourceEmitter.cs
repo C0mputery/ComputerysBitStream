@@ -7,7 +7,7 @@ namespace ComputerysBitStream.Generator.Emitters;
 
 internal readonly ref partial struct StructPrimitiveSourceEmitter {
     internal static string EmitSource(in ResolvedStructDefinition resolved) {
-        StructPrimitiveSourceEmitter emitter = new(resolved);
+        StructPrimitiveSourceEmitter emitter = new StructPrimitiveSourceEmitter(resolved);
         return emitter.EmitSourceCore();
     }
 

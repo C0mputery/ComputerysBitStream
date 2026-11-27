@@ -9,7 +9,7 @@ public class DecimalExtensionsTests : PrimitiveSerializationTestSuite<decimal> {
     protected override decimal Value => 1.23m;
     protected override decimal[] Values => [1.23m, 4.56m, 1.23m, 1.23m, 4.56m];
 
-    protected override SerializationOperations<decimal> Operations { get; } = new() {
+    protected override SerializationOperations<decimal> Operations { get; } = new SerializationOperations<decimal> {
         Write = (ref WriteContext context, decimal value) => context.WriteDecimal(value),
         Peek = (ReadContext context) => context.PeekDecimal(),
         Read = (ReadContext context) => context.ReadDecimal(),
@@ -45,7 +45,7 @@ public class DecimalExtensionsTests : PrimitiveSerializationTestSuite<decimal> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out decimal[] values) => context.TryReadDecimalsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<decimal> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<decimal> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<decimal> {
         Write = (ref WriteContext context, decimal value) => context.WriteDecimalPrimitive(value),
         Peek = (ReadContext context) => context.PeekDecimalPrimitive(),
         Read = (ReadContext context) => context.ReadDecimalPrimitive(),

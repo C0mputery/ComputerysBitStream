@@ -9,7 +9,7 @@ public class BoolExtensionsTests : PrimitiveSerializationTestSuite<bool> {
     protected override bool Value => true;
     protected override bool[] Values => [true, false, true, true, false];
 
-    protected override SerializationOperations<bool> Operations { get; } = new() {
+    protected override SerializationOperations<bool> Operations { get; } = new SerializationOperations<bool> {
         Write = (ref WriteContext context, bool value) => context.WriteBool(value),
         Peek = (ReadContext context) => context.PeekBool(),
         Read = (ReadContext context) => context.ReadBool(),
@@ -45,7 +45,7 @@ public class BoolExtensionsTests : PrimitiveSerializationTestSuite<bool> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out bool[] values) => context.TryReadBoolsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<bool> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<bool> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<bool> {
         Write = (ref WriteContext context, bool value) => context.WriteBoolPrimitive(value),
         Peek = (ReadContext context) => context.PeekBoolPrimitive(),
         Read = (ReadContext context) => context.ReadBoolPrimitive(),

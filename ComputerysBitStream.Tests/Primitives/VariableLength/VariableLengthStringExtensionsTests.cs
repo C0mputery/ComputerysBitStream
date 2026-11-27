@@ -13,14 +13,14 @@ public class VariableLengthStringExtensionsTests : VariableLengthExtensionTestSu
     [Fact]
     public void WriteAndReadNull_ShouldReturnEmptyString() {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         writeContext.WriteString(null!);
 
-        ReadContext readContext = new(buffer, 0, writeContext.Position);
+        ReadContext readContext = new ReadContext(buffer, 0, writeContext.Position);
         Assert.Equal(string.Empty, readContext.ReadString());
     }
 
-    protected override SerializationOperations<string> Operations { get; } = new() {
+    protected override SerializationOperations<string> Operations { get; } = new SerializationOperations<string> {
         Write = (ref WriteContext context, string value) => context.WriteString(value),
         Peek = (ReadContext context) => context.PeekString(),
         Read = (ReadContext context) => context.ReadString(),
@@ -56,7 +56,7 @@ public class VariableLengthStringExtensionsTests : VariableLengthExtensionTestSu
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out string[] values) => context.TryReadStringsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<string> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<string> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<string> {
         Write = (ref WriteContext context, string value) => context.WriteStringPrimitive(value),
         Peek = (ReadContext context) => context.PeekStringPrimitive(),
         Read = (ReadContext context) => context.ReadStringPrimitive(),

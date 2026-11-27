@@ -12,7 +12,7 @@ public class ReadContextTests {
     public void Constructor_WithBuffer_ShouldSetInitialState() {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
 
-        ReadContext context = new(buffer);
+        ReadContext context = new ReadContext(buffer);
 
         Assert.Equal(0, context.Position);
         Assert.Equal(buffer.Length * BitHelper.ULongSize, context.Capacity);
@@ -23,7 +23,7 @@ public class ReadContextTests {
     public void Constructor_WithPosition_ShouldSetPositionAndCapacity(int initialOffset) {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
 
-        ReadContext context = new(buffer, initialOffset);
+        ReadContext context = new ReadContext(buffer, initialOffset);
 
         Assert.Equal(initialOffset, context.Position);
         Assert.Equal(buffer.Length * BitHelper.ULongSize, context.Capacity);
@@ -35,7 +35,7 @@ public class ReadContextTests {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
         int capacity = buffer.Length * BitHelper.ULongSize - 5;
 
-        ReadContext context = new(buffer, initialOffset, capacity);
+        ReadContext context = new ReadContext(buffer, initialOffset, capacity);
 
         Assert.Equal(initialOffset, context.Position);
         Assert.Equal(capacity, context.Capacity);
@@ -45,7 +45,7 @@ public class ReadContextTests {
     [ClassData(typeof(BitOffsetRange))]
     public void CapacityHelpers_ShouldReflectRemainingBits(int initialOffset) {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        ReadContext context = new(buffer, initialOffset, 128);
+        ReadContext context = new ReadContext(buffer, initialOffset, 128);
 
         Assert.Equal(128 - initialOffset, context.GetRemainingCapacity());
         Assert.True(context.HasSpaceRemaining(128 - initialOffset));
@@ -58,7 +58,7 @@ public class ReadContextTests {
     [ClassData(typeof(BitOffsetRange))]
     public void PeekBitPrimitive_ShouldReturnExpectedBitWithoutAdvancing(int initialOffset) {
         ulong[] buffer = CreatePatternBuffer();
-        ReadContext context = new(buffer, initialOffset);
+        ReadContext context = new ReadContext(buffer, initialOffset);
 
         bool expected = ReadBit(buffer, initialOffset);
 
@@ -72,7 +72,7 @@ public class ReadContextTests {
     [ClassData(typeof(BitOffsetRange))]
     public void ReadBitPrimitive_ShouldReturnExpectedBitAndAdvance(int initialOffset) {
         ulong[] buffer = CreatePatternBuffer();
-        ReadContext context = new(buffer, initialOffset);
+        ReadContext context = new ReadContext(buffer, initialOffset);
 
         bool expected = ReadBit(buffer, initialOffset);
 
@@ -86,7 +86,7 @@ public class ReadContextTests {
     [ClassData(typeof(BitOffsetRange))]
     public void PeekBitsPrimitive_ShouldReturnExpectedBitsWithoutAdvancing(int initialOffset) {
         ulong[] buffer = CreatePatternBuffer();
-        ReadContext context = new(buffer, initialOffset);
+        ReadContext context = new ReadContext(buffer, initialOffset);
 
         foreach (int count in ReadCounts) {
             ulong expected = ReadBits(buffer, initialOffset, count) & MaskLowerBits(count);
@@ -104,7 +104,7 @@ public class ReadContextTests {
         ulong[] buffer = CreatePatternBuffer();
 
         foreach (int count in ReadCounts) {
-            ReadContext context = new(buffer, initialOffset);
+            ReadContext context = new ReadContext(buffer, initialOffset);
             ulong expected = ReadBits(buffer, initialOffset, count) & MaskLowerBits(count);
 
             ulong actual = context.ReadBitsPrimitive(count);
@@ -121,7 +121,7 @@ public class ReadContextTests {
         const int count = 130;
         int expectedWords = (count + BitHelper.ULongSize - 1) / BitHelper.ULongSize;
 
-        ReadContext context = new(buffer, initialOffset);
+        ReadContext context = new ReadContext(buffer, initialOffset);
         ulong[] destinationArray = [ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, ulong.MaxValue];
         Span<ulong> destination = destinationArray;
 
@@ -142,7 +142,7 @@ public class ReadContextTests {
         const int count = 130;
         int expectedWords = (count + BitHelper.ULongSize - 1) / BitHelper.ULongSize;
 
-        ReadContext context = new(buffer, initialOffset);
+        ReadContext context = new ReadContext(buffer, initialOffset);
         ulong[] destinationArray = [ulong.MaxValue, ulong.MaxValue, ulong.MaxValue, ulong.MaxValue];
         Span<ulong> destination = destinationArray;
 

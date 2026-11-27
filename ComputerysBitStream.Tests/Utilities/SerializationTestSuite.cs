@@ -172,35 +172,35 @@ public abstract class SerializationTestSuite<T> {
 
     private long MeasureSingleWriteBits() {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.Write(ref writeContext, Value);
         return writeContext.Position;
     }
 
     private long MeasureArrayWithLengthWriteBits() {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.WriteArray(ref writeContext, Values);
         return writeContext.Position;
     }
 
     private long MeasureArrayWithoutLengthWriteBits() {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.WriteArrayWithoutLength(ref writeContext, Values);
         return writeContext.Position;
     }
 
     private long MeasureSpanWithLengthWriteBits() {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.WriteSpan(ref writeContext, Values);
         return writeContext.Position;
     }
 
     private long MeasureSpanWithoutLengthWriteBits() {
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.WriteSpanWithoutLength(ref writeContext, Values);
         return writeContext.Position;
     }
@@ -210,7 +210,7 @@ public abstract class SerializationTestSuite<T> {
     private static void AssertOutOfBoundsWriteThrowsAndDoesNotAdvance(long bitsNeeded, RefWriteContextAction writeOperation) {
         Assert.True(bitsNeeded > 0, "Write operation must require at least one bit.");
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext context = new(buffer, 0, bitsNeeded - 1);
+        WriteContext context = new WriteContext(buffer, 0, bitsNeeded - 1);
         long originalPosition = context.Position;
         try {
             writeOperation(ref context);
@@ -229,7 +229,7 @@ public abstract class SerializationTestSuite<T> {
         long bitsWritten = MeasureSingleWriteBits();
         Assert.True(bitsWritten > 0);
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.Write(ref writeContext, Value);
         return new ReadContext(buffer, 0, bitsWritten - 1);
     }
@@ -238,7 +238,7 @@ public abstract class SerializationTestSuite<T> {
         long bitsWritten = MeasureArrayWithLengthWriteBits();
         Assert.True(bitsWritten > 0);
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.WriteArray(ref writeContext, Values);
         return new ReadContext(buffer, 0, bitsWritten);
     }
@@ -247,7 +247,7 @@ public abstract class SerializationTestSuite<T> {
         long bitsWritten = MeasureArrayWithLengthWriteBits();
         Assert.True(bitsWritten > 0);
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.WriteArray(ref writeContext, Values);
         return new ReadContext(buffer, 0, bitsWritten - 1);
     }
@@ -256,7 +256,7 @@ public abstract class SerializationTestSuite<T> {
         long bitsWritten = MeasureArrayWithoutLengthWriteBits();
         Assert.True(bitsWritten > 0);
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.WriteArrayWithoutLength(ref writeContext, Values);
         return new ReadContext(buffer, 0, bitsWritten - 1);
     }
@@ -265,7 +265,7 @@ public abstract class SerializationTestSuite<T> {
         long bitsWritten = MeasureSpanWithLengthWriteBits();
         Assert.True(bitsWritten > 0);
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.WriteSpan(ref writeContext, Values);
         return new ReadContext(buffer, 0, bitsWritten - 1);
     }
@@ -274,7 +274,7 @@ public abstract class SerializationTestSuite<T> {
         long bitsWritten = MeasureSpanWithoutLengthWriteBits();
         Assert.True(bitsWritten > 0);
         ulong[] buffer = new ulong[TestConstants.BufferWordCount];
-        WriteContext writeContext = new(buffer);
+        WriteContext writeContext = new WriteContext(buffer);
         Operations.WriteSpanWithoutLength(ref writeContext, Values);
         return new ReadContext(buffer, 0, bitsWritten - 1);
     }

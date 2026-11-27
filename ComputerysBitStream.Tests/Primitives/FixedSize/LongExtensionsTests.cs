@@ -9,7 +9,7 @@ public class LongExtensionsTests : PrimitiveSerializationTestSuite<long> {
     protected override long Value => 42L;
     protected override long[] Values => [42L, -42L, 42L, 42L, -42L];
 
-    protected override SerializationOperations<long> Operations { get; } = new() {
+    protected override SerializationOperations<long> Operations { get; } = new SerializationOperations<long> {
         Write = (ref WriteContext context, long value) => context.WriteLong(value),
         Peek = (ReadContext context) => context.PeekLong(),
         Read = (ReadContext context) => context.ReadLong(),
@@ -45,7 +45,7 @@ public class LongExtensionsTests : PrimitiveSerializationTestSuite<long> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out long[] values) => context.TryReadLongsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<long> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<long> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<long> {
         Write = (ref WriteContext context, long value) => context.WriteLongPrimitive(value),
         Peek = (ReadContext context) => context.PeekLongPrimitive(),
         Read = (ReadContext context) => context.ReadLongPrimitive(),

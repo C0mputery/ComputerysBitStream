@@ -10,7 +10,7 @@ public class VariableLengthULongExtensionsTests : VariableLengthExtensionTestSui
     protected override ulong[] Values => [42UL, 0UL, 1000000000UL];
     protected override int GetSize(ulong value) => PrimitiveVariableLengthULongExtensions.GetVariableLengthULongSize(value);
 
-    protected override SerializationOperations<ulong> Operations { get; } = new() {
+    protected override SerializationOperations<ulong> Operations { get; } = new SerializationOperations<ulong> {
         Write = (ref WriteContext context, ulong value) => context.WriteVariableLengthULong(value),
         Peek = (ReadContext context) => context.PeekVariableLengthULong(),
         Read = (ReadContext context) => context.ReadVariableLengthULong(),
@@ -46,7 +46,7 @@ public class VariableLengthULongExtensionsTests : VariableLengthExtensionTestSui
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out ulong[] values) => context.TryReadVariableLengthULongsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<ulong> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<ulong> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<ulong> {
         Write = (ref WriteContext context, ulong value) => context.WriteVariableLengthULongPrimitive(value),
         Peek = (ReadContext context) => context.PeekVariableLengthULongPrimitive(),
         Read = (ReadContext context) => context.ReadVariableLengthULongPrimitive(),

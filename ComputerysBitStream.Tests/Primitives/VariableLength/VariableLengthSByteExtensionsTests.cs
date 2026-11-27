@@ -10,7 +10,7 @@ public class VariableLengthSByteExtensionsTests : VariableLengthExtensionTestSui
     protected override sbyte[] Values => [42, 0, -100];
     protected override int GetSize(sbyte value) => PrimitiveVariableLengthSByteExtensions.GetVariableLengthSByteSize(value);
 
-    protected override SerializationOperations<sbyte> Operations { get; } = new() {
+    protected override SerializationOperations<sbyte> Operations { get; } = new SerializationOperations<sbyte> {
         Write = (ref WriteContext context, sbyte value) => context.WriteVariableLengthSByte(value),
         Peek = (ReadContext context) => context.PeekVariableLengthSByte(),
         Read = (ReadContext context) => context.ReadVariableLengthSByte(),
@@ -46,7 +46,7 @@ public class VariableLengthSByteExtensionsTests : VariableLengthExtensionTestSui
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out sbyte[] values) => context.TryReadVariableLengthSBytesWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<sbyte> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<sbyte> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<sbyte> {
         Write = (ref WriteContext context, sbyte value) => context.WriteVariableLengthSBytePrimitive(value),
         Peek = (ReadContext context) => context.PeekVariableLengthSBytePrimitive(),
         Read = (ReadContext context) => context.ReadVariableLengthSBytePrimitive(),

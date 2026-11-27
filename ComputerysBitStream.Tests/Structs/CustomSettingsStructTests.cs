@@ -4,18 +4,18 @@ using ComputerysBitStream.Tests.Utilities;
 namespace ComputerysBitStream.Tests.Structs;
 
 public class CustomSettingsStructTests : StructTestSuite<CustomSettingsStruct> {
-    protected override CustomSettingsStruct Value => new() { B = 42 };
+    protected override CustomSettingsStruct Value => new CustomSettingsStruct { B = 42 };
 
     protected override CustomSettingsStruct[] Values => [
-        new() { B = 1 },
-        new() { B = 2 },
-        new() { B = 3 }
+        new CustomSettingsStruct { B = 1 },
+        new CustomSettingsStruct { B = 2 },
+        new CustomSettingsStruct { B = 3 }
     ];
 
     protected override int ExpectedMetadataSize => 32;
     protected override Type StructType => typeof(CustomSettingsStruct);
 
-    protected override SerializationOperations<CustomSettingsStruct> Operations { get; } = new() {
+    protected override SerializationOperations<CustomSettingsStruct> Operations { get; } = new SerializationOperations<CustomSettingsStruct> {
         Write = (ref WriteContext context, CustomSettingsStruct value) => context.WriteCustomSettingsStruct(value),
         Peek = (ReadContext context) => context.PeekCustomSettingsStruct(),
         Read = (ReadContext context) => context.ReadCustomSettingsStruct(),

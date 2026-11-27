@@ -1,4 +1,4 @@
-﻿using ComputerysBitStream.Generator.Collectors;
+using ComputerysBitStream.Generator.Collectors;
 using Microsoft.CodeAnalysis;
 
 namespace ComputerysBitStream.Generator;
@@ -18,13 +18,15 @@ public class IncrementalGenerator : IIncrementalGenerator {
             .Combine(primitives.Collect())
             .Combine(structs.Collect())
             .Combine(fallbackGlobalSettings)
-            .Select((data, _) => new AllCollectedData(
-                GlobalSettings: data.Left.Left.Left.Left,
-                Settings: data.Left.Left.Left.Right,
-                Primitives: data.Left.Left.Right,
-                Structs: data.Left.Right,
-                FallbackGlobalSettings: data.Right
-            ));
+            .Select(
+                (data, _) => new AllCollectedData(
+                    data.Left.Left.Left.Left,
+                    data.Left.Left.Left.Right,
+                    data.Left.Left.Right,
+                    data.Left.Right,
+                    data.Right
+                )
+            );
 
         context.RegisterSourceOutput(allCollectedData, ExecutionContext.Run);
     }

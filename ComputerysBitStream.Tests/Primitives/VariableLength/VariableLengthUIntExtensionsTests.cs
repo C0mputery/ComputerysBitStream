@@ -10,7 +10,7 @@ public class VariableLengthUIntExtensionsTests : VariableLengthExtensionTestSuit
     protected override uint[] Values => [42u, 0u, 100000u];
     protected override int GetSize(uint value) => PrimitiveVariableLengthUIntExtensions.GetVariableLengthUIntSize(value);
 
-    protected override SerializationOperations<uint> Operations { get; } = new() {
+    protected override SerializationOperations<uint> Operations { get; } = new SerializationOperations<uint> {
         Write = (ref WriteContext context, uint value) => context.WriteVariableLengthUInt(value),
         Peek = (ReadContext context) => context.PeekVariableLengthUInt(),
         Read = (ReadContext context) => context.ReadVariableLengthUInt(),
@@ -46,7 +46,7 @@ public class VariableLengthUIntExtensionsTests : VariableLengthExtensionTestSuit
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out uint[] values) => context.TryReadVariableLengthUIntsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<uint> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<uint> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<uint> {
         Write = (ref WriteContext context, uint value) => context.WriteVariableLengthUIntPrimitive(value),
         Peek = (ReadContext context) => context.PeekVariableLengthUIntPrimitive(),
         Read = (ReadContext context) => context.ReadVariableLengthUIntPrimitive(),

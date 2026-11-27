@@ -52,7 +52,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
     }
 
     private string EmitWriteValuesWithLength() {
-        string guard = SpanWriteGuard(includeLengthPrefix: true, operation: $"{_alias} array");
+        string guard = SpanWriteGuard(true, $"{_alias} array");
 
         return $$"""
                  {{GeneratedDocumentationSyntax.WriteValuesWithLength}}
@@ -67,7 +67,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
     }
 
     private string EmitWriteValuesWithMaxCount() {
-        string guard = SpanWriteGuard(includeLengthPrefix: true, operation: $"{_alias} array");
+        string guard = SpanWriteGuard(true, $"{_alias} array");
 
         return $$"""
                  {{GeneratedDocumentationSyntax.WriteValuesWithMaxCount}}
@@ -84,7 +84,7 @@ internal readonly ref partial struct PrimitiveWrapperSourceEmitter {
     }
 
     private string EmitWriteValuesWithoutLength() {
-        string guard = SpanWriteGuard(includeLengthPrefix: false, operation: $"{_alias} span");
+        string guard = SpanWriteGuard(false, $"{_alias} span");
 
         return $$"""
                  {{GeneratedDocumentationSyntax.WriteValuesWithoutLength}}

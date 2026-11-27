@@ -9,7 +9,7 @@ public class UShortExtensionsTests : PrimitiveSerializationTestSuite<ushort> {
     protected override ushort Value => 42;
     protected override ushort[] Values => [42, 100, 42, 42, 100];
 
-    protected override SerializationOperations<ushort> Operations { get; } = new() {
+    protected override SerializationOperations<ushort> Operations { get; } = new SerializationOperations<ushort> {
         Write = (ref WriteContext context, ushort value) => context.WriteUShort(value),
         Peek = (ReadContext context) => context.PeekUShort(),
         Read = (ReadContext context) => context.ReadUShort(),
@@ -45,7 +45,7 @@ public class UShortExtensionsTests : PrimitiveSerializationTestSuite<ushort> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out ushort[] values) => context.TryReadUShortsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<ushort> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<ushort> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<ushort> {
         Write = (ref WriteContext context, ushort value) => context.WriteUShortPrimitive(value),
         Peek = (ReadContext context) => context.PeekUShortPrimitive(),
         Read = (ReadContext context) => context.ReadUShortPrimitive(),

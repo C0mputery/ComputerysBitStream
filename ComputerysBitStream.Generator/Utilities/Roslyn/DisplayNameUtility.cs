@@ -6,7 +6,7 @@ namespace ComputerysBitStream.Generator.Roslyn;
 internal static class DisplayNameUtility {
     internal const string DefaultInt32Alias = "Int";
 
-    private static readonly SymbolDisplayFormat CSharpDefaultFormat = new(
+    private static readonly SymbolDisplayFormat CSharpDefaultFormat = new SymbolDisplayFormat(
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameOnly,
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
         miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes | SymbolDisplayMiscellaneousOptions.EscapeKeywordIdentifiers
@@ -42,7 +42,7 @@ internal static class DisplayNameUtility {
 
     private static string SanitizeTypeName(string displayName) {
         if (string.IsNullOrWhiteSpace(displayName)) { return "Type"; }
-        StringBuilder builder = new(displayName.Length);
+        StringBuilder builder = new StringBuilder(displayName.Length);
 
         for (int i = 0; i < displayName.Length; i++) {
             char character = displayName[i];

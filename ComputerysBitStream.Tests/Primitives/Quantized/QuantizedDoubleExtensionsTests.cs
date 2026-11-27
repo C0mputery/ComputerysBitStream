@@ -18,7 +18,7 @@ public class QuantizedDoubleExtensionsTests : QuantizedExtensionTestSuite<double
         Assert.Equal(expected, actual, Precision);
     }
 
-    protected override SerializationOperations<double> Operations { get; } = new() {
+    protected override SerializationOperations<double> Operations { get; } = new SerializationOperations<double> {
         Write = (ref WriteContext context, double value) => context.WriteQuantizedDouble(value, Min, Max, BitCount),
         Peek = (ReadContext context) => context.PeekQuantizedDouble(Min, Max, BitCount),
         Read = (ReadContext context) => context.ReadQuantizedDouble(Min, Max, BitCount),
@@ -54,7 +54,7 @@ public class QuantizedDoubleExtensionsTests : QuantizedExtensionTestSuite<double
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out double[] values) => context.TryReadQuantizedDoublesWithMaxCount(maxCount, Min, Max, BitCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<double> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<double> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<double> {
         Write = (ref WriteContext context, double value) => context.WriteQuantizedDoublePrimitive(value, Min, Max, BitCount),
         Peek = (ReadContext context) => context.PeekQuantizedDoublePrimitive(Min, Max, BitCount),
         Read = (ReadContext context) => context.ReadQuantizedDoublePrimitive(Min, Max, BitCount),

@@ -41,7 +41,7 @@ internal readonly ref partial struct StructPrimitiveSourceEmitter {
                  long originalPosition = context.Position;
                  {{tryReads}}
                  value = new {{_targetType}} {
-                 {{BuildObjectInitializer(useTempVariables: true)}}
+                 {{BuildObjectInitializer(true)}}
                  };
                  return true;
                  """;
@@ -54,9 +54,11 @@ internal readonly ref partial struct StructPrimitiveSourceEmitter {
         List<string> parts = [];
         for (int i = 0; i < memberArray.Length; i++) {
             ResolvedStructMember member = memberArray[i];
-            parts.Add(member.Kind == ResolvedStructMemberKind.Collection
-                ? $"GetCollection{i}Level0Size(value.{member.MemberName})"
-                : member.SizeExpression);
+            parts.Add(
+                member.Kind == ResolvedStructMemberKind.Collection
+                    ? $"GetCollection{i}Level0Size(value.{member.MemberName})"
+                    : member.SizeExpression
+            );
         }
         return $"checked({string.Join(" + ", parts)})";
     }

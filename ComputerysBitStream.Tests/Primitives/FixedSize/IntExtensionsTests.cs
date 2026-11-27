@@ -13,17 +13,17 @@ public class IntExtensionsTests : PrimitiveSerializationTestSuite<int> {
     public void WriteWithMaxCount_WritesValuesWithinLimit() {
         int[] expected = Values;
         ulong[] buffer = new ulong[16];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         write.WriteIntsWithMaxCount(expected, expected.Length);
 
-        ReadContext read = new(buffer);
+        ReadContext read = new ReadContext(buffer);
         Assert.Equal(expected, read.ReadInts());
     }
 
     [Fact]
     public void WriteWithMaxCount_RejectsValuesAboveLimitWithoutAdvancing() {
         ulong[] buffer = new ulong[16];
-        WriteContext write = new(buffer);
+        WriteContext write = new WriteContext(buffer);
         long originalPosition = write.Position;
 
         ArgumentException? exception = null;
@@ -38,7 +38,7 @@ public class IntExtensionsTests : PrimitiveSerializationTestSuite<int> {
         Assert.Equal(originalPosition, write.Position);
     }
 
-    protected override SerializationOperations<int> Operations { get; } = new() {
+    protected override SerializationOperations<int> Operations { get; } = new SerializationOperations<int> {
         Write = (ref WriteContext context, int value) => context.WriteInt(value),
         Peek = (ReadContext context) => context.PeekInt(),
         Read = (ReadContext context) => context.ReadInt(),
@@ -74,7 +74,7 @@ public class IntExtensionsTests : PrimitiveSerializationTestSuite<int> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out int[] values) => context.TryReadIntsWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<int> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<int> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<int> {
         Write = (ref WriteContext context, int value) => context.WriteIntPrimitive(value),
         Peek = (ReadContext context) => context.PeekIntPrimitive(),
         Read = (ReadContext context) => context.ReadIntPrimitive(),

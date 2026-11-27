@@ -18,7 +18,7 @@ public class QuantizedFloatExtensionsTests : QuantizedExtensionTestSuite<float> 
         Assert.Equal(expected, actual, Precision);
     }
 
-    protected override SerializationOperations<float> Operations { get; } = new() {
+    protected override SerializationOperations<float> Operations { get; } = new SerializationOperations<float> {
         Write = (ref WriteContext context, float value) => context.WriteQuantizedFloat(value, Min, Max, BitCount),
         Peek = (ReadContext context) => context.PeekQuantizedFloat(Min, Max, BitCount),
         Read = (ReadContext context) => context.ReadQuantizedFloat(Min, Max, BitCount),
@@ -54,7 +54,7 @@ public class QuantizedFloatExtensionsTests : QuantizedExtensionTestSuite<float> 
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out float[] values) => context.TryReadQuantizedFloatsWithMaxCount(maxCount, Min, Max, BitCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<float> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<float> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<float> {
         Write = (ref WriteContext context, float value) => context.WriteQuantizedFloatPrimitive(value, Min, Max, BitCount),
         Peek = (ReadContext context) => context.PeekQuantizedFloatPrimitive(Min, Max, BitCount),
         Read = (ReadContext context) => context.ReadQuantizedFloatPrimitive(Min, Max, BitCount),

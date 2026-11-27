@@ -9,7 +9,7 @@ public class ByteExtensionsTests : PrimitiveSerializationTestSuite<byte> {
     protected override byte Value => 42;
     protected override byte[] Values => [42, 100, 42, 42, 100];
 
-    protected override SerializationOperations<byte> Operations { get; } = new() {
+    protected override SerializationOperations<byte> Operations { get; } = new SerializationOperations<byte> {
         Write = (ref WriteContext context, byte value) => context.WriteByte(value),
         Peek = (ReadContext context) => context.PeekByte(),
         Read = (ReadContext context) => context.ReadByte(),
@@ -45,7 +45,7 @@ public class ByteExtensionsTests : PrimitiveSerializationTestSuite<byte> {
         TryReadArrayWithMaxCount = (ReadContext context, int maxCount, out byte[] values) => context.TryReadBytesWithMaxCount(maxCount, out values),
     };
 
-    protected override PrimitiveSerializationOperations<byte> PrimitiveOperations { get; } = new() {
+    protected override PrimitiveSerializationOperations<byte> PrimitiveOperations { get; } = new PrimitiveSerializationOperations<byte> {
         Write = (ref WriteContext context, byte value) => context.WriteBytePrimitive(value),
         Peek = (ReadContext context) => context.PeekBytePrimitive(),
         Read = (ReadContext context) => context.ReadBytePrimitive(),

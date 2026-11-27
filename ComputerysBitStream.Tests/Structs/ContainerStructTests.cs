@@ -4,18 +4,18 @@ using ComputerysBitStream.Tests.Utilities;
 namespace ComputerysBitStream.Tests.Structs;
 
 public class ContainerStructTests : StructTestSuite<ContainerStruct> {
-    protected override ContainerStruct Value => new() { RawValue = 42, Nested = new() { Value = 99 } };
+    protected override ContainerStruct Value => new ContainerStruct { RawValue = 42, Nested = new NestedStruct { Value = 99 } };
 
     protected override ContainerStruct[] Values => [
-        new() { RawValue = 1, Nested = new() { Value = 10 } },
-        new() { RawValue = 2, Nested = new() { Value = 20 } },
-        new() { RawValue = 3, Nested = new() { Value = 30 } }
+        new ContainerStruct { RawValue = 1, Nested = new NestedStruct { Value = 10 } },
+        new ContainerStruct { RawValue = 2, Nested = new NestedStruct { Value = 20 } },
+        new ContainerStruct { RawValue = 3, Nested = new NestedStruct { Value = 30 } }
     ];
 
     protected override int ExpectedMetadataSize => 64;
     protected override Type StructType => typeof(ContainerStruct);
 
-    protected override SerializationOperations<ContainerStruct> Operations { get; } = new() {
+    protected override SerializationOperations<ContainerStruct> Operations { get; } = new SerializationOperations<ContainerStruct> {
         Write = (ref WriteContext context, ContainerStruct value) => context.WriteContainerStruct(value),
         Peek = (ReadContext context) => context.PeekContainerStruct(),
         Read = (ReadContext context) => context.ReadContainerStruct(),
