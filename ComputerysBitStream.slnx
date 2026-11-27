@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ComputerysBitStream.Generator/ComputerysBitStream.Generator.csproj" />
+  <Project Path="ComputerysBitStream.Tests/ComputerysBitStream.Tests.csproj" />
+  <Project Path="ComputerysBitStream/ComputerysBitStream.csproj" />
+</Solution>
