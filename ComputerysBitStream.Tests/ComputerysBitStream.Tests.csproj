@@ -24,7 +24,7 @@
     </ItemGroup>
 
     <PropertyGroup>
-        <EnableMicrosoftTestingPlatform>true</EnableMicrosoftTestingPlatform>
+        <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     </PropertyGroup>
 
     <ItemGroup>
