@@ -20,6 +20,32 @@ public class VariableLengthStringExtensionsTests : VariableLengthExtensionTestSu
         Assert.Equal(string.Empty, readContext.ReadString());
     }
 
+    [Theory]
+    [InlineData(1000u)]
+    [InlineData(1u << 28)]
+    [InlineData(1u << 29)]
+    [InlineData(uint.MaxValue)]
+    public void ReadLengthPrefixPastCapacity_ShouldFailWithoutMovingPosition(uint byteCount) {
+        ulong[] buffer = new ulong[TestConstants.BufferWordCount];
+        WriteContext writeContext = new WriteContext(buffer);
+        writeContext.WriteVariableLengthUIntPrimitive(byteCount);
+        ReadContext readContext = new ReadContext(buffer);
+
+        Assert.False(readContext.TryReadString(out string value));
+        Assert.Equal(string.Empty, value);
+        Assert.Equal(0, readContext.Position);
+
+        Assert.False(readContext.TryPeekString(out _));
+        Assert.Equal(0, readContext.Position);
+
+        try {
+            readContext.ReadString();
+            Assert.Fail("Expected BitStreamReadException.");
+        }
+        catch (BitStreamReadException) { }
+        Assert.Equal(0, readContext.Position);
+    }
+
     protected override SerializationOperations<string> Operations { get; } = new SerializationOperations<string> {
         Write = (ref WriteContext context, string value) => context.WriteString(value),
         Peek = (ReadContext context) => context.PeekString(),

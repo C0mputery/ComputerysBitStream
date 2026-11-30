@@ -64,25 +64,27 @@ namespace ComputerysBitStream.Primitives.VariableLength {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool TryReadStringPrimitive(this ref ReadContext context, out string value) {
             long startPosition = context.Position;
-            if (!context.TryReadVariableLengthUIntPrimitive(out uint byteCount)) {
-                value = string.Empty;
-                return false;
-            }
-
-            int payloadBits = (int)byteCount * BitHelper.ByteSize;
-            if (byteCount > 0 && context.IsInsufficientSpace(payloadBits)) {
+            if (!context.TryReadVariableLengthUIntPrimitive(out uint encodedByteCount) || encodedByteCount > int.MaxValue) {
                 context.Position = startPosition;
                 value = string.Empty;
                 return false;
             }
 
+            int byteCount = (int)encodedByteCount;
             if (byteCount == 0) {
                 value = string.Empty;
                 return true;
             }
 
+            long bitsNeeded = (long)byteCount * BitHelper.ByteSize;
+            if (context.GetRemainingCapacity() < bitsNeeded) {
+                context.Position = startPosition;
+                value = string.Empty;
+                return false;
+            }
+
             try {
-                value = ReadUtf8String(ref context, (int)byteCount);
+                value = ReadUtf8String(ref context, byteCount);
                 return true;
             }
             catch (DecoderFallbackException) {
